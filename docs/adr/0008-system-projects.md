@@ -40,9 +40,9 @@ it into `practice` would show an "Applied in" list that means nothing for it.
    one loader (`src/lib/listed.ts`), one pair of routes and one article layout
    (`src/layouts/ListedArticle.astro`); only the project page differs
    (`src/content/Practice.astro` or `src/content/System.astro`).
-3. **Kleber is the first system,** with five articles on how it is put
-   together, how its parts were chosen, its isolation, its routing between the
-   local model and the cloud, and its reminders. Each source line is a
+3. **Kleber is the first system,** with four articles on how it is put
+   together, how its parts were chosen, its isolation, and its routing between
+   the local model and the cloud. Each source line is a
    permalink at a fixed Kleber commit (ADR-0007). Docker, Telegram and uv take
    their Simple Icons logos, oMLX its own mark from its repository; Hermes
    Agent and Gemma are named without a logo, as ADR-0003 asks when neither
