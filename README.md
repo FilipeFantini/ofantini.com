@@ -13,7 +13,8 @@ a map of its groups of articles, and its sources, one card per data source. The 
 (`subprojects` in the project file). Each group and each source has a page, and each
 article its own page under it. Agentic Development Patterns is a second kind of project,
 a practice applied across repositories, with one list of articles
-([ADR-0005](docs/adr/0005-practice-projects.md)). Every article shows the day it was
+([ADR-0005](docs/adr/0005-practice-projects.md)). Kleber is a third kind, a system that runs, also
+with one list of articles ([ADR-0008](docs/adr/0008-system-projects.md)). Every article shows the day it was
 published and, if later, updated ([ADR-0006](docs/adr/0006-published-and-updated-dates.md)).
 The USGS pipeline article records one production run; its figures are pinned to a
 Lagom commit in `src/data/figures.json`.
@@ -88,7 +89,7 @@ operator's actions are in the passive voice ("backups were postponed"), with no 
 person and no claim of personal learning, while software keeps the active voice ("Argo CD
 polls Git"). A title names its subject literally, without metaphor, and the text says each
 thing once.
-A project is a file in `src/content/projects/` with a `kind` ([ADR-0005](docs/adr/0005-practice-projects.md)).
+A project is a file in `src/content/projects/` with a `kind` ([ADR-0005](docs/adr/0005-practice-projects.md), [ADR-0008](docs/adr/0008-system-projects.md)).
 Lagom, `src/content/projects/lagom.json`, is a `platform` project: a title, a summary, its
 `links` (a label and an `https` address each, shown under the summary on the
 Projects page), the `platform` (its stack and its `groups` of articles) and the `subprojects`, one per data
@@ -123,17 +124,25 @@ project, group or subproject that does not exist, lacks a kind in a subproject, 
 outside its section's directory, shares an `order` with another article of its
 section, lacks a real `published` day, or has an `updated` day that is not after it. Figures must cite lines in a fixed Lagom commit.
 
-An article of a practice project lives in `src/content/articles/<project>/<slug>.md`
+A `system` project is one piece of software that runs, such as
+`src/content/projects/kleber.json`: a title, a summary, an `intro`, a `stack` and
+`links` (a label and an `https` address each, shown on its card and its page). Like a
+practice it has a page at `/projects/<id>/` and one ordered list of articles at
+`/projects/<id>/<slug>/`, and its id must not be a group or subproject id
+([ADR-0008](docs/adr/0008-system-projects.md)). Practices and systems share one loader,
+`src/lib/listed.ts`, and one article layout, `src/layouts/ListedArticle.astro`.
+
+An article of a practice or system project lives in `src/content/articles/<project>/<slug>.md`
 and names neither a group nor a subproject; its other fields are those of any article.
-The check refuses a practice article that names a group, subproject or kind, and a
-practice id equal to a section id.
+The check refuses such an article that names a group, subproject or kind, a practice or
+system id equal to a section id, and a system without a link.
 
 A stack lists technology ids from `src/data/technologies.json`, the one registry of
 technologies: each has a `name` and may have a logo in `src/icons/` (`icon`), with the
 logo's `iconSource` and `iconLicence`. `src/components/TechStack.astro` draws a stack as
 a row of tags, each logo inlined beside its name in the text colour; it opens every
 project and source presentation (the project cards, the Lagom hub, each source card,
-each source page and the practice page), and a new project only lists ids. The project card joins the stacks
+each source page and the practice and system pages), and a new project only lists ids. The project card joins the stacks
 of the platform and of every source, each technology once. The build fails on an unknown
 technology, a missing logo, a logo no technology uses, or a logo without its source or
 licence.

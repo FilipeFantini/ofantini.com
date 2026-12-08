@@ -7,13 +7,15 @@ const stack = z.array(z.enum(Object.keys(technologies) as [string, ...string[]])
 
 const link = z.object({ label: z.string(), href: z.string().regex(/^https:\/\/[^\s]+$/) });
 
-// A project is one of two kinds (ADR-0005). A platform project, Lagom, has a
+// A project is one of three kinds (ADR-0005, ADR-0008). A platform project, Lagom, has a
 // shared platform, in groups of articles, and data subprojects, one per data
 // source (called sources on the site); both kinds of section share the URL
 // space /projects/<project>/<id>/, so scripts/check-projects.mjs also checks
 // that no id is used twice. A practice project is a way of working applied
 // across repositories: an introduction, the repositories it is applied in,
-// and one ordered list of articles at /projects/<project>/<slug>/.
+// and one ordered list of articles at /projects/<project>/<slug>/. A system
+// project is one piece of software that runs: an introduction, its links and
+// one ordered list of articles at the same addresses as a practice's.
 const projects = defineCollection({
   loader: glob({ pattern: '*.json', base: './src/content/projects' }),
   schema: z.discriminatedUnion('kind', [
@@ -49,11 +51,20 @@ const projects = defineCollection({
       // rulebook.
       appliedIn: z.array(link).min(1),
     }),
+    z.object({
+      kind: z.literal('system'),
+      title: z.string(),
+      summary: z.string(),
+      intro: z.array(z.string()).min(1),
+      stack,
+      // Where to see the system itself, shown on its card and its page.
+      links: z.array(link).min(1),
+    }),
   ]),
 });
 
 // An article of a platform project names a group, or a subproject with a
-// kind; an article of a practice project names neither. Each source line in an
+// kind; an article of a practice or system project names neither. Each source line in an
 // article is a permalink at a fixed commit, so the article needs no commit of
 // its own (ADR-0007).
 const articles = defineCollection({

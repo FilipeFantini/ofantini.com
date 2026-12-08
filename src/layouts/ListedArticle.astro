@@ -1,0 +1,30 @@
+---
+import BaseLayout from './BaseLayout.astro';
+import ArticleDates from '../components/ArticleDates.astro';
+import type { SectionArticle } from '../lib/lagom';
+import type { Listed } from '../lib/listed';
+interface Props { project: Listed; article: SectionArticle }
+const { project, article: { entry } } = Astro.props;
+const position = project.articles.findIndex(item => item.entry.id === entry.id);
+const previous = project.articles[position - 1];
+const next = project.articles[position + 1];
+const number = String(entry.data.order).padStart(2, '0');
+// A practice article is a pattern seen in one place (ADR-0005); a system
+// article is one part of a system that runs (ADR-0008).
+const eyebrow = project.data.kind === 'practice' ? 'A pattern in context' : 'How the system works';
+---
+<BaseLayout title={entry.data.title} windowTitle={`${project.data.title} / ${number}`} up={project.href} kind="article-window">
+  <article class="article">
+    <nav class="article-trail" aria-label="Article path"><a href={project.href}>{project.data.title}</a> › {entry.data.title}</nav>
+    <div class="article-label">{project.data.title.toUpperCase()} <span>FIELD NOTES</span></div>
+    <p class="eyebrow">{eyebrow}</p>
+    <h1>{entry.data.title}</h1>
+    <ArticleDates entry={entry} />
+    <div class="article-content"><slot /></div>
+    <nav class="article-links" aria-label="Article navigation">
+      <a href={project.href}>Back to {project.data.title}</a>
+      {previous && <a href={previous.href} rel="prev">← Previous: {previous.entry.data.title}</a>}
+      {next && <a href={next.href} rel="next">Next: {next.entry.data.title} →</a>}
+    </nav>
+  </article>
+</BaseLayout>

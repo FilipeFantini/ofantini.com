@@ -16,6 +16,7 @@ const cases = [
   { script: 'check-projects', good: [], bad: [[`${fixtures}/invalid-order/articles`, `${fixtures}/invalid-reference/projects`], /Duplicate order 1 in section earthquakes of project lagom/] },
   { script: 'check-projects', good: [], bad: [[`${fixtures}/invalid-dates/articles`, `${fixtures}/invalid-reference/projects`], /Article modeling\/sample.md has an updated date that is not a day after its publication on 2026-11-09/] },
   { script: 'check-projects', good: [], bad: [[`${fixtures}/invalid-practice/articles`, `${fixtures}/invalid-practice/projects`], /Article patterns\/sample.md of practice patterns names a group, subproject or kind/] },
+  { script: 'check-projects', good: [], bad: [[`${fixtures}/invalid-system/articles`, `${fixtures}/invalid-system/projects`], /System assistant.json names no link/] },
   { script: 'check-projects', good: [], bad: [['src/content/articles', `${fixtures}/invalid-stack/projects`], /Unknown technology nonexistent in subproject earthquakes/] },
   { script: 'check-projects', good: [], bad: [['src/content/articles', `${fixtures}/invalid-diagram/projects`], /names the missing diagram \/diagrams\/missing.svg/] },
   { script: 'check-projects', good: [], bad: [['src/content/articles', 'src/content/projects', `${fixtures}/invalid-icon/technologies.json`], /names the missing icon src\/icons\/missing.svg/] },

@@ -1,9 +1,9 @@
 ---
 import ArticleList from '../components/ArticleList.astro';
 import { loadLagom } from '../lib/lagom';
-import { loadPractices } from '../lib/practices';
+import { loadListed } from '../lib/listed';
 const { project, groups, subprojects } = await loadLagom();
-const practices = await loadPractices();
+const listed = await loadListed();
 const parts = [
   { name: 'Platform', sections: groups },
   { name: 'Sources', sections: subprojects },
@@ -17,7 +17,7 @@ const parts = [
     {part.sections.filter(section => section.articles.length > 0).map(section => <div class="track"><h4><a href={section.href}>{section.name}</a></h4><ArticleList articles={section.articles} summaries /></div>)}
   </>)}
 </section>
-{practices.filter(practice => practice.articles.length > 0).map(practice => <section class="listing">
-  <h2><a href={practice.href}>{practice.data.title}</a></h2>
-  <ArticleList articles={practice.articles} summaries />
+{listed.filter(project => project.articles.length > 0).map(project => <section class="listing">
+  <h2><a href={project.href}>{project.data.title}</a></h2>
+  <ArticleList articles={project.articles} summaries />
 </section>)}
