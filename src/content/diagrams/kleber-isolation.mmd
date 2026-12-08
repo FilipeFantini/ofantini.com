@@ -1,6 +1,6 @@
 %%{init: {"flowchart": {"htmlLabels": false}}}%%
 flowchart LR
-    M["make on / make off: nothing starts on login"] e1@--> L["launchd job kept outside LaunchAgents"]
+    M["kleber on / kleber off, from any folder: nothing starts on login"] e1@--> L["launchd job kept outside LaunchAgents"]
     L e2@--> O["oMLX server, native on Metal"]
     M e3@--> D["Hermes container: no published ports, 2 GB memory cap"]
     R[("Python and oMLX: pinned wheel, checked by sha256, in a uv venv")] -.-> O

@@ -9,7 +9,7 @@ adrs: ["0001", "0004"]
 
 Installing an AI stack on a personal computer usually leaves things behind: a Python here, a Homebrew formula there, a cache of models in a hidden folder nobody remembers. Kleber starts from the opposite rule. Everything it installs must be removable with a few commands, without leftovers spread around the system.
 
-[Source: the isolation principle](https://github.com/FilipeFantini/kleber/blob/9bfc28e175578dee60d9d87a0e4a88148f90216a/README.md#L9-L13)
+[Source: the isolation principle](https://github.com/FilipeFantini/kleber/blob/1c4244704bc16f32753a5bcc9183bb19bdb30ab8/README.md#L9-L13)
 
 ## One root directory
 
@@ -17,9 +17,9 @@ Everything lives under `~/.local-llm`, readable only by its owner: the Python ru
 
 Python and oMLX are installed with uv into a virtual environment inside that directory, from oMLX's official wheel at a pinned version, and the install checks the file against a fixed sha256 before using it. Homebrew is not used at all, because the oMLX formula would pull Rust and another Python into the system. The model downloads and the uv cache are pointed at the same root, so not even the caches escape. The one exception is a small shim that oMLX creates by itself in its own folder, and the uninstall removes it.
 
-[Source: what lives where](https://github.com/FilipeFantini/kleber/blob/9bfc28e175578dee60d9d87a0e4a88148f90216a/README.md#L15-L23) · [Source: the pinned install](https://github.com/FilipeFantini/kleber/blob/9bfc28e175578dee60d9d87a0e4a88148f90216a/Makefile#L42-L48) · [Source: the caches inside the root](https://github.com/FilipeFantini/kleber/blob/9bfc28e175578dee60d9d87a0e4a88148f90216a/Makefile#L1-L20) · [Source: the shim](https://github.com/FilipeFantini/kleber/blob/9bfc28e175578dee60d9d87a0e4a88148f90216a/README.md#L23)
+[Source: what lives where](https://github.com/FilipeFantini/kleber/blob/1c4244704bc16f32753a5bcc9183bb19bdb30ab8/README.md#L15-L23) · [Source: the pinned install](https://github.com/FilipeFantini/kleber/blob/1c4244704bc16f32753a5bcc9183bb19bdb30ab8/Makefile#L53-L59) · [Source: the caches inside the root](https://github.com/FilipeFantini/kleber/blob/1c4244704bc16f32753a5bcc9183bb19bdb30ab8/Makefile#L1-L20) · [Source: the shim](https://github.com/FilipeFantini/kleber/blob/1c4244704bc16f32753a5bcc9183bb19bdb30ab8/README.md#L23)
 
-![Isolation: make on and make off start the launchd job, kept outside LaunchAgents, which runs the oMLX server natively on Metal, and the Hermes container, with no published ports and a 2 GB memory cap; oMLX uses the Python runtime installed by uv from a wheel checked by sha256, and the model weights with their SSD cache; the container reads and writes the agent's data and reads the inbox folder only; make nuke removes the one directory that holds all of it](/diagrams/kleber-isolation.svg)
+![Isolation: kleber on and kleber off start the launchd job, kept outside LaunchAgents, which runs the oMLX server natively on Metal, and the Hermes container, with no published ports and a 2 GB memory cap; oMLX uses the Python runtime installed by uv from a wheel checked by sha256, and the model weights with their SSD cache; the container reads and writes the agent's data and reads the inbox folder only; make nuke removes the one directory that holds all of it](/diagrams/kleber-isolation.svg)
 
 ## The container as a boundary
 
@@ -27,16 +27,18 @@ Running the agent in Docker on the Mac is not only about keeping its dependencie
 
 The container also publishes no ports, and its memory is capped at 2 GB, the size of the server it may move to later. So the cap is a measurement too: if the agent fits here, it fits there.
 
-[Source: why Docker](https://github.com/FilipeFantini/kleber/blob/9bfc28e175578dee60d9d87a0e4a88148f90216a/README.md#L25-L31) · [Source: the mounts and the cap](https://github.com/FilipeFantini/kleber/blob/9bfc28e175578dee60d9d87a0e4a88148f90216a/deploy/mac/compose.yaml#L11-L24) · [Source: the inbox](https://github.com/FilipeFantini/kleber/blob/9bfc28e175578dee60d9d87a0e4a88148f90216a/docs/operations.md#L53)
+[Source: why Docker](https://github.com/FilipeFantini/kleber/blob/1c4244704bc16f32753a5bcc9183bb19bdb30ab8/README.md#L25-L31) · [Source: the mounts and the cap](https://github.com/FilipeFantini/kleber/blob/1c4244704bc16f32753a5bcc9183bb19bdb30ab8/deploy/mac/compose.yaml#L11-L24) · [Source: the inbox](https://github.com/FilipeFantini/kleber/blob/1c4244704bc16f32753a5bcc9183bb19bdb30ab8/docs/operations.md#L62)
 
 ## Nothing starts on login
 
-oMLX runs as a launchd job, macOS's own service manager, but its definition is kept inside the root directory and not in `LaunchAgents`, the folder macOS reads at login. So nothing starts by itself: `make on` loads the job and starts the container, and `make off` stops both. The model also leaves memory by itself after 15 minutes without use.
+oMLX runs as a launchd job, macOS's own service manager, but its definition is kept inside the root directory and not in `LaunchAgents`, the folder macOS reads at login. So nothing starts by itself: `kleber on` loads the job, opens Docker Desktop if needed and starts the container, and `kleber off` stops both. The model also leaves memory by itself after 15 minutes without use.
 
-[Source: the launchd job outside LaunchAgents](https://github.com/FilipeFantini/kleber/blob/9bfc28e175578dee60d9d87a0e4a88148f90216a/docs/operations.md#L61-L72) · [Source: on and off](https://github.com/FilipeFantini/kleber/blob/9bfc28e175578dee60d9d87a0e4a88148f90216a/Makefile#L26-L38) · [Source: the idle unload](https://github.com/FilipeFantini/kleber/blob/9bfc28e175578dee60d9d87a0e4a88148f90216a/docs/operations.md#L30)
+The `kleber` command itself is installed inside the root directory too, and it runs only a fixed list of everyday targets: on, off, status, logs, chat, ask, stats and backup. The destructive ones, removing everything or uninstalling a piece, stay behind `make` inside the repository, so they cannot be typed by accident from any folder.
+
+[Source: the launchd job outside LaunchAgents](https://github.com/FilipeFantini/kleber/blob/1c4244704bc16f32753a5bcc9183bb19bdb30ab8/docs/operations.md#L70-L81) · [Source: on and off](https://github.com/FilipeFantini/kleber/blob/1c4244704bc16f32753a5bcc9183bb19bdb30ab8/Makefile#L26-L50) · [Source: the kleber command](https://github.com/FilipeFantini/kleber/blob/1c4244704bc16f32753a5bcc9183bb19bdb30ab8/scripts/kleber#L1-L11) · [Source: its install](https://github.com/FilipeFantini/kleber/blob/1c4244704bc16f32753a5bcc9183bb19bdb30ab8/docs/operations.md#L15-L22) · [Source: the idle unload](https://github.com/FilipeFantini/kleber/blob/1c4244704bc16f32753a5bcc9183bb19bdb30ab8/docs/operations.md#L39)
 
 ## One command to remove it all
 
-`make nuke` stops the service, removes the container and its image, and deletes the root directory, after asking for the word DELETE to be typed. Removing a piece at a time works too: oMLX alone, the agent alone, or the model folder.
+`make nuke` first asks for the word DELETE to be typed, and only then stops the service, removes the container and its image, and deletes the root directory. Removing a piece at a time works too: oMLX alone, the agent alone, or the model folder.
 
-[Source: the removal targets](https://github.com/FilipeFantini/kleber/blob/9bfc28e175578dee60d9d87a0e4a88148f90216a/Makefile#L136-L138)
+[Source: the removal targets](https://github.com/FilipeFantini/kleber/blob/1c4244704bc16f32753a5bcc9183bb19bdb30ab8/Makefile#L148-L152)
