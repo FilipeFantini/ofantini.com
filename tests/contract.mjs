@@ -22,16 +22,17 @@ assert.ok(notFound.includes('Nothing here.') && notFound.includes('href="/"'), '
 const sections = all.filter(route => /^\/projects\/lagom\/[^/]+\/$/.test(route));
 const articles = all.filter(route => /^\/projects\/lagom\/[^/]+\/[^/]+\/$/.test(route));
 const sources = (await readdir('src/content/articles', { recursive: true })).filter(file => file.endsWith('.md'));
-// A practice project (ADR-0005) has a page at /projects/<id>/ and its
-// articles under it; its article files live in src/content/articles/<id>/.
+// A practice (ADR-0005) or system (ADR-0008) project has a page at
+// /projects/<id>/ and its articles under it; its article files live in
+// src/content/articles/<id>/.
 const practices = [];
 for (const file of (await readdir('src/content/projects')).filter(file => file.endsWith('.json'))) {
   const project = JSON.parse(await readFile(join('src/content/projects', file), 'utf8'));
-  if (project.kind === 'practice') practices.push({ id: basename(file, '.json'), ...project, page: `/projects/${basename(file, '.json')}/` });
+  if (project.kind === 'practice' || project.kind === 'system') practices.push({ id: basename(file, '.json'), ...project, page: `/projects/${basename(file, '.json')}/` });
 }
 const practicePages = practices.map(practice => practice.page);
 const practiceArticles = all.filter(route => practices.some(practice => route.startsWith(practice.page) && route !== practice.page));
-for (const page of practicePages) assert.ok(all.includes(page), `${page}: practice page built`);
+for (const page of practicePages) assert.ok(all.includes(page), `${page}: project page built`);
 assert.equal(articles.length + practiceArticles.length, sources.length, 'one page per article file');
 // Each article's dates from its frontmatter, by route (ADR-0006), and the
 // latest change of each project's articles, which its card shows.
@@ -108,14 +109,14 @@ for (const [name, engine] of Object.entries({ chromium, firefox, webkit })) {
         assert.deepEqual(shown, updated ? [published, updated] : [published], `${route}: published and updated dates`);
       }
       if (practicePages.includes(route)) {
-        assert.ok(await page.locator('.win .articles a').count() > 0, `${route}: practice page lists its articles`);
+        assert.ok(await page.locator('.win .articles a').count() > 0, `${route}: project page lists its articles`);
         const links = await page.locator('.win .articles a').evaluateAll(nodes => nodes.map(node => node.getAttribute('href')));
         for (const link of links) assert.ok(practiceArticles.includes(link) && link.startsWith(route), `${route}: lists ${link}`);
       }
       if (practiceArticles.includes(route)) {
         const practice = practices.find(item => route.startsWith(item.page));
-        assert.equal(await page.locator(`.article-trail a[href="${practice.page}"]`).count(), 1, `${route}: practice breadcrumb`);
-        assert.equal(await page.locator(`.article-links a[href="${practice.page}"]`).count(), 1, `${route}: link to its practice`);
+        assert.equal(await page.locator(`.article-trail a[href="${practice.page}"]`).count(), 1, `${route}: project breadcrumb`);
+        assert.equal(await page.locator(`.article-links a[href="${practice.page}"]`).count(), 1, `${route}: link to its project`);
         assert.ok(await page.locator('.win .t').textContent().then(text => text.startsWith(`${practice.title} / `) && /\/ \d\d$/.test(text)), `${route}: window title`);
         assert.ok(await page.locator('.article-content p.sources a[href^="https://github.com/FilipeFantini/"][href*="/blob/"]').count() > 0, `${route}: source lines marked`);
         assert.equal(await page.locator('.article-content p:not(.sources) > a:first-child:only-child[href*="/blob/"]').count(), 0, `${route}: no unmarked source line`);

@@ -1,0 +1,19 @@
+%%{init: {"flowchart": {"htmlLabels": false}}}%%
+flowchart LR
+    M["kleber on / kleber off, from any folder: nothing starts on login"] e1@--> L["launchd job kept outside LaunchAgents"]
+    L e2@--> O["oMLX server, native on Metal"]
+    M e3@--> D["Hermes container: no published ports, 2 GB memory cap"]
+    R[("Python and oMLX: pinned wheel, checked by sha256, in a uv venv")] -.-> O
+    W[("Model weights and SSD cache")] -.-> O
+    A[("Agent data: memory, skills, cron, config, secrets")] <-.->|"read and write"| D
+    I[("Inbox folder")] -.->|"read-only"| D
+    N["make nuke: one directory removed, nothing left behind"] -.-> R
+    N -.-> W
+    N -.-> A
+    e1@{ animate: true }
+    e2@{ animate: true }
+    e3@{ animate: true }
+    %% Logos beside the nodes that name a technology (scripts/diagram-icons.mjs).
+    %% icon O omlx
+    %% icon D docker
+    %% icon R uv

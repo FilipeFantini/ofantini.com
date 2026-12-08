@@ -19,4 +19,4 @@ a{color:inherit;text-decoration-thickness:1px;text-underline-offset:.18em}nav{fo
 /* Dates (ADR-0006): beside each title in a list, and under an article's title. */
 .articles .date{font:.7rem 'IBM Plex Mono',monospace;letter-spacing:.04em;white-space:nowrap;margin-left:.35rem;opacity:.8}.article-dates{font:.8rem/1.5 'IBM Plex Mono',monospace;margin:-1rem 0 2rem}
 /* A practice project's page: the repositories it is applied in, as links, then its technologies. */
-.intro h2.applied-in{font:.72rem 'IBM Plex Mono',monospace;text-transform:uppercase;letter-spacing:.06em;margin:2rem 0 .75rem}.intro .applied-in+.project-links+.stack{margin-top:1rem}.project-open a{font:.8rem 'IBM Plex Mono',monospace;letter-spacing:.04em}
+.intro h2.applied-in{font:.72rem 'IBM Plex Mono',monospace;text-transform:uppercase;letter-spacing:.06em;margin:2rem 0 .75rem}.intro .applied-in+.project-links+.stack{margin-top:1rem}.intro .system-links{margin-top:2rem}.intro .system-links+.stack{margin-top:1rem}.project-open a{font:.8rem 'IBM Plex Mono',monospace;letter-spacing:.04em}

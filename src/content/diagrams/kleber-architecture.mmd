@@ -1,0 +1,14 @@
+%%{init: {"flowchart": {"htmlLabels": false}}}%%
+flowchart LR
+    U["Telegram on the phone"] e1@-->|"a message"| T["Telegram servers: hold messages while the Mac is off"]
+    H["Hermes Agent in a Docker container: memory, skills, cron, tools"] e2@-->|"long-polling, outbound only"| T
+    H e3@-->|"OpenAI-compatible API, loopback only"| O["oMLX on the Mac's GPU: Gemma 4 26B-A4B, 4-bit"]
+    I[("Inbox folder, read-only")] -.->|"the only Mac folder the agent sees"| H
+    H -.->|"planned backup, login postponed"| C["Cloud model through a ChatGPT subscription"]
+    e1@{ animate: true }
+    e2@{ animate: true }
+    e3@{ animate: true }
+    %% Logos beside the nodes that name a technology (scripts/diagram-icons.mjs).
+    %% icon U telegram
+    %% icon H docker
+    %% icon O omlx

@@ -1,13 +1,15 @@
 ---
 import BaseLayout from '../../../layouts/BaseLayout.astro';
-import Content from '../../../content/Practice.astro';
-import { loadPractices } from '../../../lib/practices';
+import Practice from '../../../content/Practice.astro';
+import System from '../../../content/System.astro';
+import { loadListed, type Practice as PracticeProject, type System as SystemProject } from '../../../lib/listed';
 
-// One page per practice project; Lagom has its own route, /projects/lagom/.
+// One page per practice or system project; Lagom has its own route,
+// /projects/lagom/.
 export async function getStaticPaths() {
-  return (await loadPractices()).map(practice => ({ params: { project: practice.id }, props: { practice } }));
+  return (await loadListed()).map(project => ({ params: { project: project.id }, props: { project } }));
 }
 
-const { practice } = Astro.props;
+const { project } = Astro.props;
 ---
-<BaseLayout title={practice.data.title} windowTitle={`projects / ${practice.id}`} up="/projects/"><Content practice={practice} /></BaseLayout>
+<BaseLayout title={project.data.title} windowTitle={`projects / ${project.id}`} up="/projects/">{project.data.kind === 'practice' ? <Practice practice={project as PracticeProject} /> : <System system={project as SystemProject} />}</BaseLayout>

@@ -1,13 +1,13 @@
 ---
 import { render } from 'astro:content';
-import PracticeArticle from '../../../../layouts/PracticeArticle.astro';
-import { loadPractices } from '../../../../lib/practices';
+import ListedArticle from '../../../../layouts/ListedArticle.astro';
+import { loadListed } from '../../../../lib/listed';
 
 export async function getStaticPaths() {
-  return (await loadPractices()).flatMap(practice => practice.articles.map(article => ({ params: { project: practice.id, slug: article.slug }, props: { practice, article } })));
+  return (await loadListed()).flatMap(project => project.articles.map(article => ({ params: { project: project.id, slug: article.slug }, props: { project, article } })));
 }
 
-const { practice, article } = Astro.props;
+const { project, article } = Astro.props;
 const { Content } = await render(article.entry);
 ---
-<PracticeArticle practice={practice} article={article}><Content /></PracticeArticle>
+<ListedArticle project={project} article={article}><Content /></ListedArticle>

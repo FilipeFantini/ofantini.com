@@ -1,0 +1,13 @@
+{
+  "kind": "system",
+  "title": "Kleber",
+  "summary": "A personal assistant that runs on a laptop: an agent in a container, a local model on the Mac's own GPU, and Telegram to reach it from the phone. The cloud is a backup, not the engine.",
+  "intro": [
+    "Most assistants live in someone else's data center, and that is usually fine. Kleber lives on a laptop instead: Hermes Agent runs in a Docker container, Gemma 4 runs on the Mac's GPU through oMLX, and Telegram carries the messages to and from the phone. Nothing listens on a public port and no paid API is involved.",
+    "The point is not to avoid the cloud at any cost (a ChatGPT subscription is planned as a backup), but to see how far a local model on hardware that already exists can go before the cloud is needed. In other words, success is measured by the share of requests answered locally. It is turned on when needed and off when the laptop has other work to do, and each article below records one part of it with the decision behind it."
+  ],
+  "stack": ["hermes-agent", "gemma", "omlx", "docker", "telegram", "uv"],
+  "links": [
+    { "label": "Source code", "href": "https://github.com/FilipeFantini/kleber" }
+  ]
+}

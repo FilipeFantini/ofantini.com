@@ -13,5 +13,11 @@
   "antigravity": {"name": "Antigravity"},
   "t3-code": {"name": "T3 Code"},
   "github-actions": {"name": "GitHub Actions", "icon": "githubactions", "iconSource": "https://github.com/simple-icons/simple-icons/blob/16.38.0/icons/githubactions.svg", "iconLicence": "CC0-1.0"},
-  "gitleaks": {"name": "gitleaks"}
+  "gitleaks": {"name": "gitleaks"},
+  "hermes-agent": {"name": "Hermes Agent"},
+  "omlx": {"name": "oMLX", "icon": "omlx", "iconSource": "https://github.com/jundot/omlx/blob/8afab1cf8927a5cfc965b9f1b5e5c0efc3bcbcb0/apps/omlx-web/omlx_web/static/menubar-filled.svg", "iconLicence": "Apache-2.0"},
+  "gemma": {"name": "Gemma"},
+  "docker": {"name": "Docker", "icon": "docker", "iconSource": "https://github.com/simple-icons/simple-icons/blob/16.38.0/icons/docker.svg", "iconLicence": "CC0-1.0"},
+  "telegram": {"name": "Telegram", "icon": "telegram", "iconSource": "https://github.com/simple-icons/simple-icons/blob/16.38.0/icons/telegram.svg", "iconLicence": "CC0-1.0"},
+  "uv": {"name": "uv", "icon": "uv", "iconSource": "https://github.com/simple-icons/simple-icons/blob/16.38.0/icons/uv.svg", "iconLicence": "CC0-1.0"}
 }

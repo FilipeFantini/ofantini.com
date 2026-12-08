@@ -2,14 +2,15 @@ import { access, readdir, readFile } from 'node:fs/promises';
 import { basename, dirname, join, relative } from 'node:path';
 
 // A project is a platform project, with platform groups and data subprojects,
-// or a practice project, with one list of articles (ADR-0005). An article of a
-// platform project names either a group, or a subproject and a kind; an
-// article of a practice project names neither. This check fails the build on
+// or a practice (ADR-0005) or system (ADR-0008) project, with one list of
+// articles. An article of a platform project names either a group, or a
+// subproject and a kind; an article of a practice or system project names
+// neither. This check fails the build on
 // a wrong reference before Astro runs, and also checks what the content schema
 // cannot: ids unique across groups and subprojects (they share
 // /projects/<project>/<id>/), section and practice directories that do not
-// collide, each article in its section's or practice's directory, a unique
-// order per section or practice, and a known technology with its icon file.
+// collide, each article in its section's or project's directory, a unique
+// order per section or project, and a known technology with its icon file.
 const articleDir = process.argv[2] || 'src/content/articles';
 const projectDir = process.argv[3] || 'src/content/projects';
 const technologyFile = process.argv[4] || 'src/data/technologies.json';
@@ -55,6 +56,12 @@ for (const file of (await readdir(projectDir)).filter(file => file.endsWith('.js
     projects.set(basename(file, '.json'), { kind: 'practice' });
     continue;
   }
+  if (project.kind === 'system') {
+    checkStack(project.stack, `system ${file}`);
+    if (!Array.isArray(project.links) || project.links.length === 0) throw new Error(`System ${file} names no link`);
+    projects.set(basename(file, '.json'), { kind: 'system' });
+    continue;
+  }
   if (project.kind !== 'platform') throw new Error(`Project ${file} has the unknown kind ${project.kind}`);
   const { platform, subprojects } = project;
   const groupIds = ids(platform?.groups);
@@ -76,12 +83,12 @@ for (const file of (await readdir(projectDir)).filter(file => file.endsWith('.js
   projects.set(basename(file, '.json'), { kind: 'platform', groups: new Set(groupIds), subprojects: new Set(subprojectIds) });
 }
 if (projects.size === 0) throw new Error('No projects found');
-// Sections and practices both own a directory under the articles directory,
-// so a practice id must not be a section id.
+// Sections, practices and systems all own a directory under the articles
+// directory, so a practice or system id must not be a section id.
 for (const [name, project] of projects) {
-  if (project.kind !== 'practice') continue;
+  if (project.kind === 'platform') continue;
   for (const other of projects.values()) {
-    if (other.kind === 'platform' && (other.groups.has(name) || other.subprojects.has(name))) throw new Error(`Practice ${name} uses the id of a section`);
+    if (other.kind === 'platform' && (other.groups.has(name) || other.subprojects.has(name))) throw new Error(`${project.kind === 'practice' ? 'Practice' : 'System'} ${name} uses the id of a section`);
   }
 }
 
@@ -109,8 +116,8 @@ for await (const path of markdown(articleDir)) {
   if (!projects.has(project)) throw new Error(`Unknown project ${project} in ${file}`);
   const { kind: projectKind, groups, subprojects } = projects.get(project);
   let section;
-  if (projectKind === 'practice') {
-    if (present(frontmatter, 'group') || present(frontmatter, 'subproject') || present(frontmatter, 'kind')) throw new Error(`Article ${file} of practice ${project} names a group, subproject or kind`);
+  if (projectKind === 'practice' || projectKind === 'system') {
+    if (present(frontmatter, 'group') || present(frontmatter, 'subproject') || present(frontmatter, 'kind')) throw new Error(`Article ${file} of ${projectKind} ${project} names a group, subproject or kind`);
     section = project;
   } else if (present(frontmatter, 'group')) {
     if (present(frontmatter, 'subproject') || present(frontmatter, 'kind')) throw new Error(`Article ${file} names a group and a subproject or kind`);
