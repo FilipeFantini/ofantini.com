@@ -7,7 +7,7 @@ published: 2026-12-08
 adrs: ["0001", "0004"]
 ---
 
-Kleber is a personal assistant that answers on Telegram, remembers preferences across conversations, reads PDFs and images, and sets reminders. The difference from the usual assistant is where it runs: on a MacBook Air M5 with 32 GB, which is also the everyday computer. So the assistant shares memory and battery with everything else on the machine, and most of the decisions in this project come from that constraint.
+Kleber is a personal assistant that answers on Telegram, remembers preferences across conversations, reads PDFs and images, and sets reminders. The difference from the usual assistant is where it runs: on a Mac laptop with 32 GB, which is also the everyday computer. So the assistant shares memory and battery with everything else on the machine, and most of the decisions in this project come from that constraint.
 
 [Source: the deployment decision, context](https://github.com/FilipeFantini/kleber/blob/9bfc28e175578dee60d9d87a0e4a88148f90216a/docs/adr/0001-deployment.md#L5-L11) · [Source: the README](https://github.com/FilipeFantini/kleber/blob/9bfc28e175578dee60d9d87a0e4a88148f90216a/README.md#L1-L7) · [Source: what the agent passed](https://github.com/FilipeFantini/kleber/blob/9bfc28e175578dee60d9d87a0e4a88148f90216a/docs/results/2026-12-06-phase2-hermes.md#L5-L13) · [Source: the plan](https://github.com/FilipeFantini/kleber/blob/9bfc28e175578dee60d9d87a0e4a88148f90216a/docs/plan.md#L12)
 
