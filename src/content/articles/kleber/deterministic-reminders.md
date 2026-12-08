@@ -13,7 +13,7 @@ adrs: []
 
 A reminder in Hermes is a scheduled job: the model calls the `cronjob_manage` tool with a schedule and a prompt, and when the time comes Hermes starts a fresh session and runs that prompt. The catch is in the word fresh. The model writes the prompt now, but another session reads it later, without the conversation around it. Gemma would write something like "remind the user to call the bank", and the session that ran it twenty minutes later read that literally, as a request to schedule a reminder, and failed.
 
-Instructions in the agent's system prompt helped, telling the model how to word a reminder and how to behave when running one. They were not enough, because they still depended on the model getting it right twice.
+The agent's system prompt tells the model how to word a reminder and how to behave when running one. Even so, delivery still depended on the model getting it right twice, and the hook was written because Gemma did not do that reliably.
 
 [Source: the problem, in the hook](https://github.com/FilipeFantini/kleber/blob/9bfc28e175578dee60d9d87a0e4a88148f90216a/config/hermes/hooks/reminder_hook.py#L1-L11) · [Source: the instructions in the system prompt](https://github.com/FilipeFantini/kleber/blob/9bfc28e175578dee60d9d87a0e4a88148f90216a/config/hermes/SOUL.md#L3-L5)
 
@@ -29,7 +29,7 @@ So the model still decides that a reminder should exist and when, which it does 
 
 ## Telling a reminder from a task
 
-The hard part is deciding what counts as a reminder. A prompt with a reminder word in Portuguese or English counts, and so does a short one-off prompt without one, such as "drink water now". A prompt with a task verb (search, check, summarize, send) does not, even when it mentions a reminder, because "check the weather and let me know" needs the agent when it runs. Scripts for one-off reminders are pruned after 30 days; those of recurring jobs live as long as their job.
+The hard part is deciding what counts as a reminder. A prompt with a reminder word in Portuguese or English counts, and so does a short one-off prompt without one, such as "drink water now". Otherwise, a prompt with a task verb (search, check, summarize, send) does not count, even when it mentions a reminder somewhere, because "check the weather and let me know" needs the agent when it runs. The exception is a prompt that already starts with a reminder phrase or carries the "⏰": that one is a reminder whatever verbs follow. Scripts for one-off reminders are pruned after 30 days; those of recurring jobs live as long as their job.
 
 [Source: the patterns](https://github.com/FilipeFantini/kleber/blob/9bfc28e175578dee60d9d87a0e4a88148f90216a/config/hermes/hooks/reminder_hook.py#L21-L29) · [Source: the classification](https://github.com/FilipeFantini/kleber/blob/9bfc28e175578dee60d9d87a0e4a88148f90216a/config/hermes/hooks/reminder_hook.py#L64-L79) · [Source: the pruning](https://github.com/FilipeFantini/kleber/blob/9bfc28e175578dee60d9d87a0e4a88148f90216a/config/hermes/hooks/reminder_hook.py#L82-L88)
 
