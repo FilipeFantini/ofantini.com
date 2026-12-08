@@ -1,0 +1,13 @@
+%%{init: {"flowchart": {"htmlLabels": false}}}%%
+flowchart LR
+    R["Requirements: Telegram gateway, cron, memory, skills, a local OpenAI-compatible endpoint, an arm64 image for 2 GB"] e1@--> H["Hermes Agent: all of it native, data in one directory"]
+    R -.->|"heavier, weak security record"| X1["OpenClaw"]
+    R -.->|"months to rebuild memory, cron and the gateway"| X2["A custom agent on a framework"]
+    R -.->|"chat interfaces, not agents"| X3["Open WebUI or LibreChat"]
+    H e2@-->|"needs at least 64K of context"| M["Gemma 4 26B-A4B at 4 bits: 16 to 18 GB on a 32 GB Mac"]
+    M e3@-->|"served by"| O["oMLX: MLX on Metal, prefix cache on the SSD"]
+    e1@{ animate: true }
+    e2@{ animate: true }
+    e3@{ animate: true }
+    %% Logos beside the nodes that name a technology (scripts/diagram-icons.mjs).
+    %% icon O omlx
