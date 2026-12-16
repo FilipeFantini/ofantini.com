@@ -80,6 +80,7 @@ for (const [name, engine] of Object.entries({ chromium, firefox, webkit })) {
       assert.equal(await page.locator('.win script').count(), 0, `${route}: no script in window`);
       assert.equal(await page.locator('.site-header a[href="/"]').count(), 1, `${route}: home wordmark`);
       assert.equal(await page.locator('.site-header a[href="/"] .dot').count(), 1, `${route}: red wordmark dot`);
+      assert.equal(await page.locator('.icons a[href="https://ops.ofantini.com/"]').count(), 1, `${route}: ops link`);
       assert.equal(await page.locator('.win .close[href="/"]').count(), 1, `${route}: close control`);
       assert.equal(await page.locator('.win .body[tabindex="0"][role="region"]').count(), 1, `${route}: keyboard scroll region`);
       assert.equal(await page.locator('.icons a[href^="/notes"], .task a[href^="/notes"]').count(), 0, `${route}: no old navigation route`);
