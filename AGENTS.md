@@ -53,7 +53,9 @@ Two goals rank above shipping pages:
   public. No e-mail, phone, employer, personal or employment dates, location
   or institutions (an article's published and updated days are content), and
   nothing that addresses infrastructure: no IP address, user name or host
-  name other than `ofantini.com`. The copy rules
+  name outside `ofantini.com`. A link to a host under `ofantini.com` that
+  serves the operator's projects or tools, even behind Cloudflare Access, is
+  allowed ([ADR-0009](docs/adr/0009-links-to-our-tools-behind-access.md)). The copy rules
   are in the [README](README.md#content-and-diagrams). Commit with the GitHub
   noreply address, never a personal one.
 - **No tracking.** No analytics, cookies, external scripts, or requests to a
