@@ -1,9 +1,11 @@
 ---
 import ArticleList from '../components/ArticleList.astro';
-import TechStack from '../components/TechStack.astro';
+import ProjectOverview from '../components/ProjectOverview.astro';
 import type { Practice } from '../lib/listed';
+import { startOf } from '../lib/start';
 interface Props { practice: Practice }
 const { practice } = Astro.props;
+const start = startOf(practice.articles, `${practice.href}${practice.data.overview.start.article}/`, practice.id);
 ---
 <section class="intro">
   <p class="eyebrow">Project <span class="divider">/</span> A practice across repositories</p>
@@ -11,9 +13,9 @@ const { practice } = Astro.props;
   <div class="intro-bottom">{practice.data.intro.map(paragraph => <p>{paragraph}</p>)}</div>
   <h2 class="applied-in" id={`${practice.id}-applied`}>Applied in</h2>
   <ul class="project-links" aria-labelledby={`${practice.id}-applied`}>{practice.data.appliedIn.map(link => <li><a href={link.href}>{link.label} rulebook<span aria-hidden="true"> ↗</span></a></li>)}</ul>
-  <TechStack stack={practice.data.stack} label={`${practice.data.title} technologies`} />
 </section>
+<ProjectOverview id={practice.id} title={practice.data.title} overview={practice.data.overview} stack={practice.data.stack} start={{ ...start, linked: false }} />
 <section class="listing" aria-labelledby={`${practice.id}-articles`}>
-  <h2 id={`${practice.id}-articles`}>Articles</h2>
-  <ArticleList articles={practice.articles} summaries />
+  <h2 id={`${practice.id}-articles`}>Articles, in reading order</h2>
+  <ArticleList articles={practice.articles} summaries start={start.href} />
 </section>

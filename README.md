@@ -14,7 +14,9 @@ a map of its groups of articles, and its sources, one card per data source. The 
 article its own page under it. Agentic Development Patterns is a second kind of project,
 a practice applied across repositories, with one list of articles
 ([ADR-0005](docs/adr/0005-practice-projects.md)). Kleber is a third kind, a system that runs, also
-with one list of articles ([ADR-0008](docs/adr/0008-system-projects.md)). Every article shows the day it was
+with one list of articles ([ADR-0008](docs/adr/0008-system-projects.md)). Every project page explains the project before it lists anything: its parts, why it
+is built that way, where it stands and which article to start with
+([ADR-0010](docs/adr/0010-project-pages-explain-first.md)). Every article shows the day it was
 published and, if later, updated ([ADR-0006](docs/adr/0006-published-and-updated-dates.md)).
 The USGS pipeline article records one production run; its figures are pinned to a
 Lagom commit in `src/data/figures.json`.
@@ -136,6 +138,18 @@ An article of a practice or system project lives in `src/content/articles/<proje
 and names neither a group nor a subproject; its other fields are those of any article.
 The check refuses such an article that names a group, subproject or kind, a practice or
 system id equal to a section id, and a system without a link.
+
+Every project file, whatever its kind, has an `overview`
+([ADR-0010](docs/adr/0010-project-pages-explain-first.md)), drawn by
+`src/components/ProjectOverview.astro` after the introduction: `parts` (each a `name`
+and the `role` it plays, in plain words), an optional `diagram` (`src` and `alt`), `why`
+(the reasons and what they cost, one string per paragraph), `status` (each a `state`,
+`works`, `building` or `planned`, and its `text`; never write a planned thing as built)
+and `start` (the `article` to read first, a slug of the project, or `<section>/<slug>`
+in Lagom, and the `reason`). The project's stack shows there, as *Built with*. A
+practice or system marks the start article in its list; Lagom's hub links to it. The
+check fails when `start` names no article of the project. When a project's status
+changes, update its overview in the same pull request.
 
 A stack lists technology ids from `src/data/technologies.json`, the one registry of
 technologies: each has a `name` and may have a logo in `src/icons/` (`icon`), with the

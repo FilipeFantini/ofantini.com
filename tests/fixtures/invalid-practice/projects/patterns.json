@@ -1,1 +1,1 @@
-{"kind":"practice","title":"Patterns","summary":"Fixture practice.","intro":["Fixture."],"stack":["dbt"],"appliedIn":[{"label":"Lagom","href":"https://github.com/FilipeFantini/lagom"}]}
+{"kind":"practice","title":"Patterns","summary":"Fixture practice.","overview":{"parts":[{"name":"Fixture part","role":"Fixture role."}],"why":["Fixture reason."],"status":[{"state":"works","text":"Fixture status."}],"start":{"article":"sample","reason":"fixture reason."}},"intro":["Fixture."],"stack":["dbt"],"appliedIn":[{"label":"Lagom","href":"https://github.com/FilipeFantini/lagom"}]}

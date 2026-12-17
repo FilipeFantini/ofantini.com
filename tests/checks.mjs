@@ -17,6 +17,8 @@ const cases = [
   { script: 'check-projects', good: [], bad: [[`${fixtures}/invalid-dates/articles`, `${fixtures}/invalid-reference/projects`], /Article modeling\/sample.md has an updated date that is not a day after its publication on 2026-11-09/] },
   { script: 'check-projects', good: [], bad: [[`${fixtures}/invalid-practice/articles`, `${fixtures}/invalid-practice/projects`], /Article patterns\/sample.md of practice patterns names a group, subproject or kind/] },
   { script: 'check-projects', good: [], bad: [[`${fixtures}/invalid-system/articles`, `${fixtures}/invalid-system/projects`], /System assistant.json names no link/] },
+  // A project page names an article to start with (ADR-0010), and it must be one of its own.
+  { script: 'check-projects', good: [], bad: [[`${fixtures}/invalid-start/articles`, `${fixtures}/invalid-start/projects`], /Project lagom starts at modeling\/missing, which is not one of its articles/] },
   { script: 'check-projects', good: [], bad: [['src/content/articles', `${fixtures}/invalid-stack/projects`], /Unknown technology nonexistent in subproject earthquakes/] },
   { script: 'check-projects', good: [], bad: [['src/content/articles', `${fixtures}/invalid-diagram/projects`], /names the missing diagram \/diagrams\/missing.svg/] },
   { script: 'check-projects', good: [], bad: [['src/content/articles', 'src/content/projects', `${fixtures}/invalid-icon/technologies.json`], /names the missing icon src\/icons\/missing.svg/] },

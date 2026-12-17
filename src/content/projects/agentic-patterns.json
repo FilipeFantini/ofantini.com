@@ -6,9 +6,72 @@
     "Everything is agentic now: the browser, the spreadsheet, the toaster's firmware roadmap. This project uses the word too, mostly because every other word for it was taken by a slide deck. Behind the label is something plainer and less exciting: a written rulebook, a reviewer that never wrote the change, checks no agent can skip, and an approval only the operator can give.",
     "None of it is tied to one codebase. The patterns were written for Lagom, copied into this site's repository, and are meant to be copied again. Each article records one part with the decision behind it, cited by permalink, and says what it does not guarantee."
   ],
-  "stack": ["claude-code", "codex", "antigravity", "t3-code", "github-actions", "gitleaks"],
+  "overview": {
+    "parts": [
+      {
+        "name": "One rulebook",
+        "role": "Every rule lives in AGENTS.md, a file most agent harnesses read; CLAUDE.md only imports it. So no agent works from rules the others cannot see."
+      },
+      {
+        "name": "Roles",
+        "role": "The session the operator talks to designs and decides (the architect). A reviewer that never wrote the change judges it, as a required check run from main, so a pull request cannot weaken its own review."
+      },
+      {
+        "name": "Gates no agent can open",
+        "role": "Deterministic checks run on every pull request, and a change to a guarded path (CI, agent instructions, permissions, secrets) waits for an approval only the operator can give."
+      },
+      {
+        "name": "A scoped token",
+        "role": "Agents push and open pull requests with a token limited to one repository and without the permissions to approve, so the gates look at what the token can do, not at who acts."
+      },
+      {
+        "name": "Handoff between providers",
+        "role": "When one provider's usage limit is reached, an agent of another provider continues through T3 Code, starting from the open pull request rather than from a copy of the chat."
+      }
+    ],
+    "diagram": {
+      "src": "/diagrams/agentic-patterns-roles.svg",
+      "alt": "Roles on one change: the operator asks the architect session, which opens a pull request; deterministic checks and a reviewer that never wrote the change, run in CI from main, judge it; a change to a guarded path waits until the operator approves it on a plain-language summary; the merge needs all three"
+    },
+    "why": [
+      "Human attention does not scale with the amount of code agents write, so the code is not read line by line by the operator. A change is approved on a plain-language summary and a reviewer's verdict, and the rest rests on checks that hold without anyone watching.",
+      "The cost is trust in a model. The reviewer is the only reader of the code, so a defect it misses reaches main unless a deterministic check catches it; that is why every defect found after a merge is fixed together with the check that would have caught it."
+    ],
+    "status": [
+      {
+        "state": "works",
+        "text": "Applied in Lagom and in this site: one rulebook, a reviewer as a required check, guarded paths and the operator's approval."
+      },
+      {
+        "state": "works",
+        "text": "Handoff through T3 Code between Claude Code, Codex and Antigravity, each under the operator's own account."
+      },
+      {
+        "state": "building",
+        "text": "In Kleber, a local model as the implementer: a cloud model plans, Pi with Qwen implements on the laptop, and another cloud model reruns the checks. It is being measured against Sonnet working alone."
+      }
+    ],
+    "start": {
+      "article": "operating-model",
+      "reason": "the whole model in one article: the layers of guardrails, the rulebook, the roles, the handoff and what none of it guarantees."
+    }
+  },
+  "stack": [
+    "claude-code",
+    "codex",
+    "antigravity",
+    "t3-code",
+    "github-actions",
+    "gitleaks"
+  ],
   "appliedIn": [
-    { "label": "Lagom", "href": "https://github.com/FilipeFantini/lagom/blob/main/AGENTS.md" },
-    { "label": "ofantini.com", "href": "https://github.com/FilipeFantini/ofantini.com/blob/main/AGENTS.md" }
+    {
+      "label": "Lagom",
+      "href": "https://github.com/FilipeFantini/lagom/blob/main/AGENTS.md"
+    },
+    {
+      "label": "ofantini.com",
+      "href": "https://github.com/FilipeFantini/ofantini.com/blob/main/AGENTS.md"
+    }
   ]
 }

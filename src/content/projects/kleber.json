@@ -1,12 +1,37 @@
 {
   "kind": "system",
   "title": "Kleber",
-  "summary": "A personal assistant that runs on a laptop: an agent in a container, a local model on the Mac's own GPU, and Telegram to reach it from the phone. The cloud is a backup, not the engine.",
+  "summary": "A personal assistant that runs on a laptop: an agent in a container, a local model on the Mac's own GPU, Telegram to reach it from the phone, and a coding worker on the same model. The cloud is a backup, not the engine.",
   "intro": [
-    "Most assistants live in someone else's data center, and that is usually fine. Kleber lives on a laptop instead: Hermes Agent runs in a Docker container, Gemma 4 runs on the Mac's GPU through oMLX, and Telegram carries the messages to and from the phone. Nothing listens on a public port and no paid API is involved.",
-    "The point is not to avoid the cloud at any cost (a ChatGPT subscription is planned as a backup), but to see how far a local model on hardware that already exists can go before the cloud is needed. In other words, success is measured by the share of requests answered locally. It is turned on when needed and off when the laptop has other work to do, and each article below records one part of it with the decision behind it."
+    "Most assistants live in someone else's data center, and that is usually fine. Kleber lives on a laptop instead. It answers on Telegram, remembers preferences between conversations, reads PDFs and images, sets reminders and also writes code for other repositories, all with a model that runs on the Mac's own GPU.",
+    "The point is not to avoid the cloud at any cost, but to see how far a local model on hardware that already exists can go before the cloud is actually needed. In other words, success is measured by the share of requests answered on the Mac, not by how impressive a single answer is."
   ],
-  "stack": ["hermes-agent", "gemma", "omlx", "docker", "telegram", "uv"],
+  "overview": {
+    "parts": [
+      { "name": "Hermes Agent", "role": "The assistant itself: memory, skills, scheduled jobs, tools and the Telegram connection. It runs in a Docker container, so its tools only see the folders mounted into it." },
+      { "name": "oMLX", "role": "Serves the model on the Mac's GPU through an OpenAI-compatible API. It runs natively, not in Docker, because the model needs Metal and the Mac's unified memory, and it only accepts connections from the Mac itself." },
+      { "name": "Qwen4-35B-A3B", "role": "The one local model, shared by the assistant and the coding worker. It takes about 18 GB of the laptop's 32 GB, and it replaced Gemma 4 after a bake-off on real coding tasks." },
+      { "name": "Pi", "role": "A minimal coding agent on the same local model. A cloud model writes a small task, Pi implements it on the Mac, and another cloud model reruns the checks before anything is accepted." },
+      { "name": "Telegram", "role": "The way in from the phone. The agent keeps asking Telegram for new messages, so every connection goes out from the Mac and no port is open; a message sent while the Mac is off waits up to 24 hours." }
+    ],
+    "diagram": {
+      "src": "/diagrams/kleber-architecture.svg",
+      "alt": "Architecture: Telegram on the phone sends a message to Telegram's servers, which hold it while the Mac is off; Hermes Agent, in a Docker container, fetches it with outbound long-polling and asks oMLX, which runs Qwen4 on the Mac's GPU and listens on loopback only; Pi, the coding worker started from T3 Code, uses the same oMLX; a read-only inbox folder is the only Mac folder the agent sees; a cloud model through a ChatGPT subscription is a planned backup whose login is postponed"
+    },
+    "why": [
+      "Local first, and the cloud only as an explicit exception. A ChatGPT subscription is the planned backup, never a silent fallback: if the Mac is down, the error is visible and nothing is sent out.",
+      "The laptop is also the everyday computer, so everything lives in one removable directory and nothing starts on login. The price is that Kleber answers only while it is switched on, and a model of 18 GB competes with everything else for memory and, on a fanless Mac, for heat.",
+      "One model for both jobs. Keeping Gemma for the assistant and Qwen for code would mean two models that do not fit in memory together; with one, both can run at once, sharing (and slowing) the same GPU."
+    ],
+    "status": [
+      { "state": "works", "text": "The model on the Mac, the agent in Docker, and Telegram for text and PDFs, with threads and reminders." },
+      { "state": "works", "text": "The coding worker, Pi with Qwen: in the bake-off on real tasks, all four runs with Qwen were accepted on the first review, against none of four with Gemma." },
+      { "state": "building", "text": "Images sent from the phone, and whether the coding worker spends fewer cloud tokens per accepted task than Sonnet working alone." },
+      { "state": "planned", "text": "The cloud backup (postponed, to keep the focus on the local model), routing between local and cloud, read-only Gmail and Calendar, and a small server so the agent stays reachable with the laptop closed." }
+    ],
+    "start": { "article": "architecture", "reason": "the parts and what each one does, before the decisions behind them." }
+  },
+  "stack": ["hermes-agent", "qwen", "omlx", "pi", "t3-code", "docker", "telegram", "uv"],
   "links": [
     { "label": "Source code", "href": "https://github.com/FilipeFantini/kleber" }
   ]
