@@ -1,0 +1,12 @@
+%%{init: {"flowchart": {"htmlLabels": false}}}%%
+flowchart LR
+    Q["A request, in T3 Code"] e1@--> P["Planner, Opus in the cloud: a task spec with files, criteria and a check"]
+    P e2@--> W["Worker, Pi with Qwen4 on the Mac: implements in its own worktree"]
+    W e3@--> V["Reviewer, Sonnet in the cloud: reruns the checks, reads the diff only where needed"]
+    V -.->|"findings, second attempt"| W
+    V e4@-->|"accepted"| A["Task accepted"]
+    V -.->|"after two failed attempts"| S["Sonnet implements it"]
+    e1@{ animate: true }
+    e2@{ animate: true }
+    e3@{ animate: true }
+    e4@{ animate: true }

@@ -5,7 +5,7 @@ project: lagom
 group: modeling
 order: 1
 published: 2026-11-09
-updated: 2026-11-21
+updated: 2026-12-17
 adrs: ["0004", "0005", "0008", "0023", "0026", "0033"]
 ---
 
@@ -37,9 +37,9 @@ The DuckLake proposal rests on a purpose, not a measurement: to show that small 
 
 [Source: the DuckLake proposal](https://github.com/FilipeFantini/lagom/blob/c98710575c9fb5bc76463aa01750df27e9158019/docs/adr/0023-sme-stack-duckdb-on-ducklake.md#L23-L33) · [Source: the DuckLake proposal, consequences](https://github.com/FilipeFantini/lagom/blob/c98710575c9fb5bc76463aa01750df27e9158019/docs/adr/0023-sme-stack-duckdb-on-ducklake.md#L100-L112)
 
-The proposal is still Proposed, pending a trial with four checks. Yet Dagster has run the earthquake pipeline on DuckLake in staging since 2026-10-28 and in prod since 2026-11-05, and the Postgres scheduled jobs were retired on 2026-11-07, so gold lives in DuckLake while the decision is open. The reversal is written: re-target the dbt models to Postgres and load the data back.
+The proposal is still Proposed, pending a trial with four checks. Yet Dagster has run the earthquake pipeline on DuckLake in staging since 2026-10-28 and in prod since 2026-11-05, and the Postgres scheduled jobs were retired on 2026-11-07, so gold lives in DuckLake while the decision is open. Since then a second source, Open-Meteo, runs on DuckLake too; development moved to a local DuckLake when staging was retired; and the Postgres schemas the old jobs built are kept but no longer updated. The proposal still reads Proposed. The reversal is written: re-target the dbt models to Postgres and load the data back.
 
-[Source: the DuckLake proposal, the trial](https://github.com/FilipeFantini/lagom/blob/c98710575c9fb5bc76463aa01750df27e9158019/docs/adr/0023-sme-stack-duckdb-on-ducklake.md#L76-L92) · [Source: roadmap](https://github.com/FilipeFantini/lagom/blob/c98710575c9fb5bc76463aa01750df27e9158019/docs/roadmap.md#L238-L242) · [Source: roadmap](https://github.com/FilipeFantini/lagom/blob/c98710575c9fb5bc76463aa01750df27e9158019/docs/roadmap.md#L252-L256) · [Source: roadmap](https://github.com/FilipeFantini/lagom/blob/c98710575c9fb5bc76463aa01750df27e9158019/docs/roadmap.md#L263-L265) · [Source: the alerts decision](https://github.com/FilipeFantini/lagom/blob/c98710575c9fb5bc76463aa01750df27e9158019/docs/adr/0033-dagster-alerts-through-healthchecks.md#L106-L111) · [Source: the alerts decision, consequences](https://github.com/FilipeFantini/lagom/blob/c98710575c9fb5bc76463aa01750df27e9158019/docs/adr/0033-dagster-alerts-through-healthchecks.md#L121-L130)
+[Source: the DuckLake proposal, the trial](https://github.com/FilipeFantini/lagom/blob/c98710575c9fb5bc76463aa01750df27e9158019/docs/adr/0023-sme-stack-duckdb-on-ducklake.md#L76-L92) · [Source: roadmap](https://github.com/FilipeFantini/lagom/blob/c98710575c9fb5bc76463aa01750df27e9158019/docs/roadmap.md#L238-L242) · [Source: roadmap](https://github.com/FilipeFantini/lagom/blob/c98710575c9fb5bc76463aa01750df27e9158019/docs/roadmap.md#L252-L256) · [Source: roadmap](https://github.com/FilipeFantini/lagom/blob/c98710575c9fb5bc76463aa01750df27e9158019/docs/roadmap.md#L263-L265) · [Source: the alerts decision](https://github.com/FilipeFantini/lagom/blob/c98710575c9fb5bc76463aa01750df27e9158019/docs/adr/0033-dagster-alerts-through-healthchecks.md#L106-L111) · [Source: the alerts decision, consequences](https://github.com/FilipeFantini/lagom/blob/c98710575c9fb5bc76463aa01750df27e9158019/docs/adr/0033-dagster-alerts-through-healthchecks.md#L121-L130) · [Source: storage today](https://github.com/FilipeFantini/lagom/blob/736618f60d91727d53460ee20a970f96eab5ed5a/docs/data.md#L60-L69) · [Source: what Postgres holds](https://github.com/FilipeFantini/lagom/blob/736618f60d91727d53460ee20a970f96eab5ed5a/docs/platform.md#L111-L118) · [Source: the proposal's status](https://github.com/FilipeFantini/lagom/blob/736618f60d91727d53460ee20a970f96eab5ed5a/docs/adr/0023-sme-stack-duckdb-on-ducklake.md#L3-L4)
 
 ## Details
 

@@ -5,7 +5,7 @@ project: lagom
 group: infrastructure
 order: 4
 published: 2026-11-09
-updated: 2026-11-21
+updated: 2026-12-17
 adrs: ["0019", "0025", "0027"]
 ---
 
@@ -17,9 +17,9 @@ Postgres runs in the cluster under CloudNativePG, an operator (a program that ma
 
 [Source: backup docs](https://github.com/FilipeFantini/lagom/blob/c98710575c9fb5bc76463aa01750df27e9158019/docs/architecture.md#L1601-L1612)
 
-The Barman Cloud plugin makes the copies, as a sidecar container (a helper next to the main one) in each Postgres pod, with one bucket and one scoped token per environment.
+The Barman Cloud plugin makes the copies, as a sidecar container (a helper next to the main one) in the Postgres pod. It had one bucket and one scoped token per environment; since staging was retired, only production's remains.
 
-[Source: the backup decision](https://github.com/FilipeFantini/lagom/blob/c98710575c9fb5bc76463aa01750df27e9158019/docs/adr/0025-postgres-backup-barman-cloud-to-r2.md#L36-L49)
+[Source: the backup decision](https://github.com/FilipeFantini/lagom/blob/c98710575c9fb5bc76463aa01750df27e9158019/docs/adr/0025-postgres-backup-barman-cloud-to-r2.md#L36-L49) · [Source: backups today](https://github.com/FilipeFantini/lagom/blob/736618f60d91727d53460ee20a970f96eab5ed5a/docs/platform.md#L131-L149)
 
 The other half of recovery is the runbook. Everything the cluster runs is in Git, so a lost node is rebuilt in order: provision a server, join the private network, install k3s and Argo CD, restore the sealing key for secrets, apply the root Application, run the pipeline.
 

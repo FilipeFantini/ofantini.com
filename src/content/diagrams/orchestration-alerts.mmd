@@ -1,13 +1,15 @@
 sequenceDiagram
+    participant G as Grafana in the cluster
     participant D as Dagster in the cluster
     participant H as Healthchecks.io
+    participant T as Telegram
     participant O as Operator
-    D->>H: ping after each successful run, every 30 minutes
-    Note over D: the node stops, nothing is sent
-    Note over H: no ping within the schedule plus the grace period
-    H->>O: e-mail: the check is down
-    Note over D: the node is back and a run fails
-    D->>H: call /fail with the job, the run ID and the error
-    H->>O: e-mail at once
-    D->>H: the next successful run pings
-    Note over H: the check is up again
+    G->>H: Watchdog ping, every 5 minutes
+    G->>T: infrastructure alert, and again when it resolves
+    T->>O: message in the chat
+    D->>T: a run failed: the job, the run ID, the error
+    T->>O: message at once
+    D->>T: once a day, each job's runs
+    Note over G,D: the node stops, nothing is sent
+    Note over H: no ping within the period plus the grace
+    H->>O: e-mail: the platform is silent

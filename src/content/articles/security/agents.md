@@ -5,7 +5,7 @@ project: lagom
 group: security
 order: 2
 published: 2026-11-09
-updated: 2026-11-21
+updated: 2026-12-17
 adrs: ["0013", "0029", "0032", "0035", "0036", "0037", "0038"]
 ---
 
@@ -19,9 +19,9 @@ The code in the platform repository is written by AI agents and, by design, is n
 
 [Source: the multi-harness decision](https://github.com/FilipeFantini/lagom/blob/c98710575c9fb5bc76463aa01750df27e9158019/docs/adr/0029-agents-on-more-than-one-harness.md#L21-L30)
 
-**Containers without credentials.** Each agent's commands run in a container with no kubeconfig, SSH key, GitHub token or provider key. From the operator's Mac such a container could reach the cluster's API and SSH ports, so the boundary is the missing credentials, not the network.
+**Containers without credentials, for a runner.** An agent runner puts each agent's commands in a container with no kubeconfig, SSH key, GitHub token or provider key. From the operator's Mac such a container could reach the cluster's API and SSH ports, so the boundary is the missing credentials, not the network. The sessions that run on the Mac itself, through T3 Code, are not in a container: there the boundary is Claude Code's deny list, which blocks the commands that discard work, rewrite history, push to `main` or write to the cluster, and binds every handoff agent as a rule.
 
-[Source: the container decision](https://github.com/FilipeFantini/lagom/blob/c98710575c9fb5bc76463aa01750df27e9158019/docs/adr/0032-agents-in-credential-free-containers.md#L44-L50) · [Source: the container decision](https://github.com/FilipeFantini/lagom/blob/c98710575c9fb5bc76463aa01750df27e9158019/docs/adr/0032-agents-in-credential-free-containers.md#L107-L114)
+[Source: the container decision](https://github.com/FilipeFantini/lagom/blob/c98710575c9fb5bc76463aa01750df27e9158019/docs/adr/0032-agents-in-credential-free-containers.md#L44-L50) · [Source: the container decision](https://github.com/FilipeFantini/lagom/blob/c98710575c9fb5bc76463aa01750df27e9158019/docs/adr/0032-agents-in-credential-free-containers.md#L107-L114) · [Source: the runner today](https://github.com/FilipeFantini/lagom/blob/736618f60d91727d53460ee20a970f96eab5ed5a/docs/engineering-protocol.md#L323-L329) · [Source: what is enforced on the Mac](https://github.com/FilipeFantini/lagom/blob/736618f60d91727d53460ee20a970f96eab5ed5a/CONTRIBUTING.md#L96-L109) · [Source: handoff agents](https://github.com/FilipeFantini/lagom/blob/736618f60d91727d53460ee20a970f96eab5ed5a/AGENTS.md#L139-L148)
 
 **A token that cannot approve.** Agents finish their work with the operator's fine-grained GitHub token, scoped to this repository, with no access to Administration, Deployments, Environments, Secrets or Workflows. A pull request on a guarded path waits on a GitHub environment, `guardrail`, whose required reviewer is the operator, and approving it needs the Deployments permission the token lacks.
 
@@ -39,9 +39,9 @@ A separate machine account for agents was suspended by GitHub at once, so the on
 
 [Source: the token decision](https://github.com/FilipeFantini/lagom/blob/c98710575c9fb5bc76463aa01750df27e9158019/docs/adr/0035-agents-use-the-operators-scoped-token.md#L43-L47) · [Source: roadmap](https://github.com/FilipeFantini/lagom/blob/c98710575c9fb5bc76463aa01750df27e9158019/docs/roadmap.md#L420-L435)
 
-The gates then proved too heavy, so the guarded list was cut to the security core, and the reviewer blocks only what would make the platform wrong or unsafe. The accepted cost: an agent can now edit a decision record or the runbook without the operator's approval, with only the reviewer reading it. The reviewer is a model, so it can be wrong or steered, and a wrong summary is approved as if it were right.
+The gates then proved too heavy, so the guarded list was cut to the security core, and the reviewer blocks only what would make the platform wrong or unsafe. The accepted cost: an agent can now edit a decision record or the runbook without the operator's approval, with only the reviewer reading it. The reviewer is a model, so it can be wrong or steered, and a wrong summary is approved as if it were right. And one token is broader than the rest: the Mac session's, which as an administrator could edit rulesets and environments, so for it the gates hold by convention. A deny list matches commands as written, so it stops mistakes, not a deliberate bypass.
 
-[Source: the leaner gates decision](https://github.com/FilipeFantini/lagom/blob/c98710575c9fb5bc76463aa01750df27e9158019/docs/adr/0038-leaner-agent-gates.md#L33-L57) · [Source: its consequences](https://github.com/FilipeFantini/lagom/blob/c98710575c9fb5bc76463aa01750df27e9158019/docs/adr/0038-leaner-agent-gates.md#L71-L73) · [Source: the reviewer decision, consequences](https://github.com/FilipeFantini/lagom/blob/c98710575c9fb5bc76463aa01750df27e9158019/docs/adr/0036-the-reviewer-as-a-required-check.md#L123-L127)
+[Source: the leaner gates decision](https://github.com/FilipeFantini/lagom/blob/c98710575c9fb5bc76463aa01750df27e9158019/docs/adr/0038-leaner-agent-gates.md#L33-L57) · [Source: its consequences](https://github.com/FilipeFantini/lagom/blob/c98710575c9fb5bc76463aa01750df27e9158019/docs/adr/0038-leaner-agent-gates.md#L71-L73) · [Source: the reviewer decision, consequences](https://github.com/FilipeFantini/lagom/blob/c98710575c9fb5bc76463aa01750df27e9158019/docs/adr/0036-the-reviewer-as-a-required-check.md#L123-L127) · [Source: gates by convention](https://github.com/FilipeFantini/lagom/blob/736618f60d91727d53460ee20a970f96eab5ed5a/docs/platform.md#L408-L412) · [Source: the deny list's limit](https://github.com/FilipeFantini/lagom/blob/736618f60d91727d53460ee20a970f96eab5ed5a/CONTRIBUTING.md#L106-L109)
 
 ## Details
 

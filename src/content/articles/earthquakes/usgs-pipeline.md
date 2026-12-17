@@ -6,7 +6,7 @@ subproject: earthquakes
 kind: pipeline
 order: 1
 published: 2026-11-09
-updated: 2026-11-21
+updated: 2026-12-17
 adrs: ["0003", "0023", "0026"]
 ---
 
@@ -20,7 +20,7 @@ The source is the USGS earthquake web service: GeoJSON over HTTP, with no key an
 
 [Source: USGS service README](https://github.com/FilipeFantini/lagom/blob/c98710575c9fb5bc76463aa01750df27e9158019/services/usgs/README.md#L3-L11)
 
-![Flowchart: the USGS web service feeds dlt, which writes bronze Parquet files to R2 and records them in a Postgres catalog; dbt then builds silver and gold from them. A Dagster schedule starts both steps every 30 minutes.](/diagrams/etl-usgs-pipeline.svg)
+![Flowchart: the USGS web service feeds dlt, which writes bronze Parquet files to R2 and records them in a Postgres catalog; dbt then builds silver and gold from them. A Dagster schedule starts both steps twice a day, at 06:00 and 18:00 UTC.](/diagrams/etl-usgs-pipeline.svg)
 
 **dlt** does the fetching: a Python library that runs inside the job and exits, so nothing stays in memory between runs. The whole source (URL, paginator, cursor, key, column types) is declared in YAML, not in Python.
 
@@ -34,17 +34,17 @@ The load is a **merge on `(id, properties__updated)`**. Bronze, the raw layer, k
 
 [Source: USGS service README](https://github.com/FilipeFantini/lagom/blob/c98710575c9fb5bc76463aa01750df27e9158019/services/usgs/README.md#L41-L49)
 
-The destination is **DuckLake**: Parquet files in R2, Cloudflare's object storage, plus a catalog in Postgres that records which files form which table at which snapshot, one of each per environment (staging or production).
+The destination is **DuckLake**: Parquet files in R2, Cloudflare's object storage, plus a catalog in Postgres that records which files form which table at which snapshot. That is production; development uses the same format on a laptop, with the catalog in a file and the data in a directory.
 
-[Source: the storage decision](https://github.com/FilipeFantini/lagom/blob/c98710575c9fb5bc76463aa01750df27e9158019/docs/adr/0023-sme-stack-duckdb-on-ducklake.md#L41-L47) · [Source: the Dagster decision](https://github.com/FilipeFantini/lagom/blob/c98710575c9fb5bc76463aa01750df27e9158019/docs/adr/0026-dagster-one-instance-per-environment.md#L61-L66)
+[Source: the storage decision](https://github.com/FilipeFantini/lagom/blob/c98710575c9fb5bc76463aa01750df27e9158019/docs/adr/0023-sme-stack-duckdb-on-ducklake.md#L41-L47) · [Source: storage today](https://github.com/FilipeFantini/lagom/blob/736618f60d91727d53460ee20a970f96eab5ed5a/docs/data.md#L60-L69)
 
 **dbt** then builds silver and gold from SQL files and tests them. Silver keeps the latest revision of each event, typed, in UTC. Gold holds the earthquakes only, with magnitude and depth classes, plus daily counts per region, under enforced contracts. The tests include reconciliations: silver rows must equal the distinct ids in bronze, and the daily counts must add up to gold.
 
 [Source: warehouse README, layers](https://github.com/FilipeFantini/lagom/blob/c98710575c9fb5bc76463aa01750df27e9158019/platform/warehouse/README.md#L7-L11) · [Source: warehouse README, tests](https://github.com/FilipeFantini/lagom/blob/c98710575c9fb5bc76463aa01750df27e9158019/platform/warehouse/README.md#L35-L47)
 
-**Dagster**, the scheduler, starts both steps every 30 minutes, one run at a time, because two runs would both read dlt's cursor and write it back.
+**Dagster**, the scheduler, starts both steps twice a day, at 06:00 and 18:00 UTC, one run at a time, because two runs would both read dlt's cursor and write it back. It ran every 30 minutes until 2026-11-28, when that was dropped: no use of the data needed a load every half hour, and the one run slot was needed by a second data project.
 
-[Source: the Dagster decision](https://github.com/FilipeFantini/lagom/blob/c98710575c9fb5bc76463aa01750df27e9158019/docs/adr/0026-dagster-one-instance-per-environment.md#L47-L69) · [Source: definitions.py](https://github.com/FilipeFantini/lagom/blob/c98710575c9fb5bc76463aa01750df27e9158019/platform/orchestration/lagom_orchestration/definitions.py#L47-L50)
+[Source: the Dagster decision](https://github.com/FilipeFantini/lagom/blob/c98710575c9fb5bc76463aa01750df27e9158019/docs/adr/0026-dagster-one-instance-per-environment.md#L47-L69) · [Source: the schedule today](https://github.com/FilipeFantini/lagom/blob/736618f60d91727d53460ee20a970f96eab5ed5a/data/orchestration/lagom_orchestration/definitions.py#L443-L448) · [Source: the change to twice a day](https://github.com/FilipeFantini/lagom/commit/0c8580d)
 
 ## Why this way
 
@@ -82,4 +82,5 @@ In that week the median run took 43 s and the longest 136 s. In one run, on 2026
 - **Big responses arrive cut.** The API allows 20,000 events per page but truncated JSON at a few thousand, so pages hold 1,000, about 9 for a 30-day backfill. A truncated response fails the run, and re-running is safe. [Source: source.yaml](https://github.com/FilipeFantini/lagom/blob/c98710575c9fb5bc76463aa01750df27e9158019/services/usgs/ingestion/source.yaml#L44-L48) · [Source: USGS service README](https://github.com/FilipeFantini/lagom/blob/c98710575c9fb5bc76463aa01750df27e9158019/services/usgs/README.md#L222-L223)
 - **Silence is a failure.** The feed averages about 9 events an hour, so six hours with no new events raise an error naming the window. [Source: USGS service README](https://github.com/FilipeFantini/lagom/blob/c98710575c9fb5bc76463aa01750df27e9158019/services/usgs/README.md#L89-L94)
 - **DuckDB is pinned to 1.5.x.** Version 2.0 breaks dlt 1.31. [Source: the Dagster decision](https://github.com/FilipeFantini/lagom/blob/c98710575c9fb5bc76463aa01750df27e9158019/docs/adr/0026-dagster-one-instance-per-environment.md#L19-L22)
-- **Not yet covered.** Offset paging is not a snapshot: an event revised mid-run can shift the pages, and a skipped one goes undetected. A freshness check on bronze exists (warn after 2 hours, error after 6), but `dbt build` does not run it, and the roadmap item for it is still open. [Source: USGS service README](https://github.com/FilipeFantini/lagom/blob/c98710575c9fb5bc76463aa01750df27e9158019/services/usgs/README.md#L217-L221) · [Source: warehouse README](https://github.com/FilipeFantini/lagom/blob/c98710575c9fb5bc76463aa01750df27e9158019/platform/warehouse/README.md#L47) · [Source: roadmap](https://github.com/FilipeFantini/lagom/blob/c98710575c9fb5bc76463aa01750df27e9158019/docs/roadmap.md#L285)
+- **Not yet covered.** Offset paging is not a snapshot: an event revised mid-run can shift the pages, and a skipped one goes undetected. [Source: USGS service README](https://github.com/FilipeFantini/lagom/blob/c98710575c9fb5bc76463aa01750df27e9158019/services/usgs/README.md#L217-L221)
+- **Freshness, on its own schedule.** A separate job checks every source hourly. For USGS it warns when the newest revision in bronze is 13 hours old and fails at 25, thresholds that follow the twice-daily runs; a failure reaches the operator's Telegram. [Source: the freshness job](https://github.com/FilipeFantini/lagom/blob/736618f60d91727d53460ee20a970f96eab5ed5a/docs/data.md#L180) · [Source: the thresholds](https://github.com/FilipeFantini/lagom/blob/736618f60d91727d53460ee20a970f96eab5ed5a/data/warehouse/README.md#L225)

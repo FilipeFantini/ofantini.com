@@ -10,3 +10,5 @@
 /projects/lagom/visualization /projects/lagom/earthquakes/ 301
 /projects/lagom/visualization/dashboards-after-every-run/ /projects/lagom/earthquakes/dashboards-after-every-run/ 301
 /projects/lagom/visualization/dashboards-after-every-run /projects/lagom/earthquakes/dashboards-after-every-run/ 301
+/projects/lagom/orchestration/dagster-per-environment/ /projects/lagom/orchestration/merge-to-production/ 301
+/projects/lagom/orchestration/dagster-per-environment /projects/lagom/orchestration/merge-to-production/ 301

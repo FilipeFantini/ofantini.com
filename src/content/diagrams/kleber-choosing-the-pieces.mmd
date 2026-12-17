@@ -4,7 +4,8 @@ flowchart LR
     R -.->|"heavier, weak security record"| X1["OpenClaw"]
     R -.->|"months to rebuild memory, cron and the gateway"| X2["A custom agent on a framework"]
     R -.->|"chat interfaces, not agents"| X3["Open WebUI or LibreChat"]
-    H e2@-->|"needs at least 64K of context"| M["Gemma 4 26B-A4B at 4 bits: 16 to 18 GB on a 32 GB Mac"]
+    H e2@-->|"needs at least 64K of context"| G["First: Gemma 4 26B-A4B at 4 bits, 16 to 18 GB"]
+    G -.->|"replaced after the coding bake-off"| M["Now: Qwen4-35B-A3B, about 18 GB, for the assistant and the coding worker"]
     M e3@-->|"served by"| O["oMLX: MLX on Metal, prefix cache on the SSD"]
     e1@{ animate: true }
     e2@{ animate: true }
