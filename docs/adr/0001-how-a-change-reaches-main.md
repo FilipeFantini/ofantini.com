@@ -1,6 +1,7 @@
 # ADR-0001 — How a change reaches main
 
 - **Status:** Accepted
+- **Amended by:** [ADR-0011](0011-the-reviewer-runs-on-dependabots-pull-requests.md): the reviewer also runs on Dependabot's pull requests
 - **Date:** 2026-11-08
 - **Decided by:** the operator, on 2026-11-08: this repository is kept to the
   same standard as Lagom, without its platform-specific checks.

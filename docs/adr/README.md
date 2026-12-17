@@ -19,3 +19,4 @@ ADR-0022 and ADR-0039 in particular.
 | [0008](0008-system-projects.md) | A third kind of project, a system that runs, starting with Kleber | Accepted |
 | [0009](0009-links-to-our-tools-behind-access.md) | The site links the operator's tools behind Cloudflare Access | Accepted |
 | [0010](0010-project-pages-explain-first.md) | Project pages explain the project (parts, reasons, status, where to start) before they list anything | Accepted |
+| [0011](0011-the-reviewer-runs-on-dependabots-pull-requests.md) | The reviewer runs on Dependabot's pull requests: the action allows `dependabot[bot]` | Accepted |
