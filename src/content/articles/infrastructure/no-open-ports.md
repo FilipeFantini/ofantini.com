@@ -5,17 +5,17 @@ project: lagom
 group: infrastructure
 order: 3
 published: 2026-11-09
-updated: 2026-11-21
+updated: 2026-12-17
 adrs: ["0021", "0028", "0030"]
 ---
 
-Every port a server opens to the internet is a door to guard. This node has none, on IPv4 or IPv6, and is still administered, with its web tools, such as the orchestrator's interface, open from any browser.
+Every port a server opens to the internet is a door to guard. This node has none, on IPv4 or IPv6, and is still administered, with its web tools, the orchestrator's interface and Grafana, open from any browser.
 
 ## How it works
 
 Two channels are used. Tailscale, a private network between the operator's devices and the node, grants raw access to the database and the cluster. Cloudflare Access opens a tool in the browser behind a login, with nothing to install.
 
-[Source: access channels](https://github.com/FilipeFantini/lagom/blob/c98710575c9fb5bc76463aa01750df27e9158019/docs/architecture.md#L403-L411)
+[Source: access channels](https://github.com/FilipeFantini/lagom/blob/c98710575c9fb5bc76463aa01750df27e9158019/docs/architecture.md#L403-L411) · [Source: access channels today](https://github.com/FilipeFantini/lagom/blob/736618f60d91727d53460ee20a970f96eab5ed5a/docs/platform.md#L299-L323)
 
 **The private network.** Tailscale is a WireGuard mesh (encrypted tunnels between devices) with access rules by identity and no open ports. Operators reach the node's SSH and the Kubernetes API, nothing else, and the node can open no connection to any device, so a compromised node cannot reach the operator's.
 

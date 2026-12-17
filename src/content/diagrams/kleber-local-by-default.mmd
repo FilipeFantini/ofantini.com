@@ -1,7 +1,7 @@
 %%{init: {"flowchart": {"htmlLabels": false}}}%%
 flowchart LR
     Q["A request arrives"] e1@--> E{"Escalated on purpose?"}
-    E e2@-->|"no, the default"| G["Gemma answers on the Mac"]
+    E e2@-->|"no, the default"| G["The local model answers on the Mac"]
     E -.->|"yes: /model or a delegated task, logged"| C["Cloud model through the subscription"]
     G -.->|"oMLX fails or the Mac is down"| F["A visible error: no cloud fallback is configured"]
     P["Proposed local-only profile: no cloud credential in it"] -.-x|"nothing to escalate with"| C

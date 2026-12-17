@@ -5,7 +5,7 @@ project: lagom
 group: modeling
 order: 2
 published: 2026-11-09
-updated: 2026-11-21
+updated: 2026-12-17
 adrs: ["0018"]
 ---
 
@@ -15,7 +15,7 @@ A change to a data model can be valid SQL and still give wrong numbers. For a wh
 
 ## How it works
 
-A CI job (continuous integration: the checks on every pull request) called `warehouse` runs on GitHub's machines, at no cost to the node. It lints the SQL, parses the dbt project, then runs `dbt build` on the `lake` target, the one Dagster uses in staging and prod, over a small hand-made bronze table.
+A CI job (continuous integration: the checks on every pull request) called `warehouse` runs on GitHub's machines, at no cost to the node. It lints the SQL, parses the dbt project, then runs `dbt build` on the `lake` target, the one Dagster uses in production, over a small hand-made bronze table.
 
 [Source: the workflow](https://github.com/FilipeFantini/lagom/blob/c98710575c9fb5bc76463aa01750df27e9158019/.github/workflows/ci.yml#L149-L195)
 
@@ -31,9 +31,9 @@ Each of the 12 rows reaches a rule: two revisions of one event, every magnitude 
 
 ## The trade-off
 
-A fixture proves only what its rows exercise. A column that dlt adds, renames or retypes reaches the fixture only when someone edits it, so the first proof of such a change is the next run in staging.
+A fixture proves only what its rows exercise. A column that dlt adds, renames or retypes reaches the fixture only when someone edits it, so the first proof of such a change is the next run in production. That used to be staging; since staging was retired, this job is the last gate before real data.
 
-[Source: warehouse README, CI](https://github.com/FilipeFantini/lagom/blob/c98710575c9fb5bc76463aa01750df27e9158019/platform/warehouse/README.md#L62-L63) · [Source: warehouse README, CI](https://github.com/FilipeFantini/lagom/blob/c98710575c9fb5bc76463aa01750df27e9158019/platform/warehouse/README.md#L67-L71)
+[Source: warehouse README, CI](https://github.com/FilipeFantini/lagom/blob/c98710575c9fb5bc76463aa01750df27e9158019/platform/warehouse/README.md#L62-L63) · [Source: warehouse README, CI](https://github.com/FilipeFantini/lagom/blob/c98710575c9fb5bc76463aa01750df27e9158019/platform/warehouse/README.md#L67-L71) · [Source: what reaches production now](https://github.com/FilipeFantini/lagom/blob/736618f60d91727d53460ee20a970f96eab5ed5a/docs/adr/0060-one-environment-merge-to-prod.md#L160-L176)
 
 The check went green on 2026-11-07 with `PASS=33`. The pull request's first commit carried a fixture row with a null magnitude to show the step failing; the commit messages record that failure locally, not whether CI turned red.
 

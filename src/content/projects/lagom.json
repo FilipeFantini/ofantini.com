@@ -1,19 +1,105 @@
 {
   "kind": "platform",
   "title": "Lagom",
-  "summary": "A small batch data platform that grows by composition, built and run in the open: each new data source adds a pipeline and a report on the same shared foundation.",
+  "summary": "A small batch data platform that runs on one server and grows one project at a time: each new data source adds a pipeline and its reports on the same shared foundation. Built and run in the open.",
   "links": [
-    { "label": "Portal: projects, reports and lineage", "href": "https://lagom.ofantini.com/" },
-    { "label": "Operator tools, behind a login", "href": "https://ops.ofantini.com/" },
-    { "label": "Source code", "href": "https://github.com/FilipeFantini/lagom" }
+    {
+      "label": "Portal: projects, reports and lineage",
+      "href": "https://lagom.ofantini.com/"
+    },
+    {
+      "label": "Operator tools, behind a login",
+      "href": "https://ops.ofantini.com/"
+    },
+    {
+      "label": "Source code",
+      "href": "https://github.com/FilipeFantini/lagom"
+    }
   ],
+  "overview": {
+    "parts": [
+      {
+        "name": "One server",
+        "role": "A rented machine with 8 GB of memory runs everything under k3s, a small Kubernetes. Every container declares its memory, and a CI check refuses a change whose total would not fit."
+      },
+      {
+        "name": "Git as the source of truth",
+        "role": "Argo CD keeps the server identical to the repository's main branch. Every change is a reviewed commit, and a merged change reaches production by itself, its code as an image pinned by the merge."
+      },
+      {
+        "name": "Pipelines",
+        "role": "Each project's job pulls its source with dlt, then dbt builds and tests three layers: bronze (the data as loaded), silver (cleaned) and gold (ready to read). Dagster schedules the jobs and keeps their history."
+      },
+      {
+        "name": "The lake",
+        "role": "Tables are Parquet files on Cloudflare R2, object storage off the server, tracked by a DuckLake catalog in Postgres. DuckDB does the computing inside each job and gives the memory back when it exits."
+      },
+      {
+        "name": "Reports and the portal",
+        "role": "After each earthquake run the reports are rebuilt as static pages, compared with gold and published together with the portal, which links every project, table, report and job."
+      },
+      {
+        "name": "Alerts",
+        "role": "A failed run reaches the operator's Telegram at once, with its error, and a daily summary lists every job's runs. An outside service e-mails when the whole platform goes silent."
+      }
+    ],
+    "why": [
+      "Small on purpose. Only what must answer at any moment stays in memory: a job starts, does its work and exits. That is what lets the platform, two projects, the orchestrator and the monitoring fit on 8 GB with about 2 GB of declared memory to spare. The price is no high availability: there is one server, so its maintenance stops everything.",
+      "One environment. A merged change goes straight to production; staging was retired to give its 1.7 GB to monitoring and to end a week of promotion per change. In other words, CI on hand-made fixture data is now the gate, and a change that only breaks on real data is first seen in production, where it is undone by pinning the previous image and running the job again.",
+      "Built by AI agents, under gates. Agents write most of the code, and the operator approves on a plain-language summary and a reviewer's verdict; the checks no agent can skip hold the rest."
+    ],
+    "status": [
+      {
+        "state": "works",
+        "text": "Two projects in production: Earthquakes, with its reports, and the Outdoor Endurance Monitor, whose Atlas shows the favourable hours for running and cycling over the next 48 hours in 203 cities."
+      },
+      {
+        "state": "works",
+        "text": "The portal, alerts to Telegram, metrics in Grafana, and backups of the Postgres that holds the lake's catalog and the run history."
+      },
+      {
+        "state": "building",
+        "text": "The Endurance Lab, a report that compares the monitor's three models; the third model is not built yet."
+      },
+      {
+        "state": "planned",
+        "text": "A panel per project in Grafana, once the pipelines send their results to the metrics store."
+      }
+    ],
+    "start": {
+      "article": "earthquakes/usgs-pipeline",
+      "reason": "the first pipeline, end to end, from a public feed to tested tables. The platform articles make more sense after it."
+    }
+  },
   "platform": {
-    "stack": ["k3s", "argo-cd", "postgresql", "cloudflare", "tailscale"],
+    "stack": [
+      "k3s",
+      "argo-cd",
+      "postgresql",
+      "cloudflare",
+      "tailscale"
+    ],
     "groups": [
-      { "id": "infrastructure", "name": "Infrastructure", "description": "A small node, a deliberate budget." },
-      { "id": "orchestration", "name": "Orchestration", "description": "Coordinating the work." },
-      { "id": "security", "name": "Security", "description": "Boundaries for agents and credentials." },
-      { "id": "modeling", "name": "Data stack", "description": "Where the tables live, and how a change to them is tested." }
+      {
+        "id": "infrastructure",
+        "name": "Infrastructure",
+        "description": "The one server, how a change reaches it, and how it is rebuilt."
+      },
+      {
+        "id": "orchestration",
+        "name": "Orchestration",
+        "description": "When the jobs run, and how a failure reaches a person."
+      },
+      {
+        "id": "security",
+        "name": "Security",
+        "description": "What agents and credentials can and cannot do."
+      },
+      {
+        "id": "modeling",
+        "name": "Data stack",
+        "description": "Where the tables live, and how a change to them is tested."
+      }
     ]
   },
   "subprojects": [
@@ -25,9 +111,29 @@
       "status": "live",
       "diagram": {
         "src": "/diagrams/etl-usgs-pipeline.svg",
-        "alt": "Flowchart: the USGS web service feeds dlt, which writes bronze Parquet files to R2 and records them in a Postgres catalog; dbt then builds silver and gold from them. A Dagster schedule starts both steps every 30 minutes."
+        "alt": "Flowchart: the USGS web service feeds dlt, which writes bronze Parquet files to R2 and records them in a Postgres catalog; dbt then builds silver and gold from them. A Dagster schedule starts both steps twice a day, at 06:00 and 18:00 UTC."
       },
-      "stack": ["dlt", "duckdb", "dbt", "dagster", "postgresql"]
+      "stack": [
+        "dlt",
+        "duckdb",
+        "dbt",
+        "dagster",
+        "postgresql"
+      ]
+    },
+    {
+      "id": "endurance",
+      "name": "Outdoor Endurance Monitor",
+      "source": "Open-Meteo",
+      "question": "When and where are conditions favourable for running and cycling outdoors?",
+      "status": "live",
+      "stack": [
+        "dlt",
+        "duckdb",
+        "dbt",
+        "dagster",
+        "postgresql"
+      ]
     }
   ]
 }

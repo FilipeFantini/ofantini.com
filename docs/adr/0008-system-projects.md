@@ -1,6 +1,7 @@
 # ADR-0008 — A third kind of project: a system that runs
 
 - **Status:** Accepted, by the operator approving the pull request that adds it
+- **Amended by:** [ADR-0010](0010-project-pages-explain-first.md): a system's page now shows its status, in its overview
 - **Date:** 2026-12-08
 - **Decided by:** the operator, on 2026-12-08: Kleber, a personal assistant
   that runs on the operator's laptop, joins the site as a project of a new

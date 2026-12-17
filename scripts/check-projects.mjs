@@ -10,7 +10,8 @@ import { basename, dirname, join, relative } from 'node:path';
 // cannot: ids unique across groups and subprojects (they share
 // /projects/<project>/<id>/), section and practice directories that do not
 // collide, each article in its section's or project's directory, a unique
-// order per section or project, and a known technology with its icon file.
+// order per section or project, a known technology with its icon file, and
+// an overview whose start is one of the project's own articles (ADR-0010).
 const articleDir = process.argv[2] || 'src/content/articles';
 const projectDir = process.argv[3] || 'src/content/projects';
 const technologyFile = process.argv[4] || 'src/data/technologies.json';
@@ -47,9 +48,28 @@ function checkStack(stack, owner) {
   }
 }
 
+// Every project page explains the project first (ADR-0010): parts, reasons,
+// states from a known list, an existing diagram if any, and an article to
+// start with, checked once the articles are read.
+const states = new Set(['works', 'building', 'planned']);
+const starts = [];
+async function checkOverview(overview, name, kind) {
+  if (!overview || typeof overview !== 'object') throw new Error(`Project ${name} has no overview`);
+  if (!Array.isArray(overview.parts) || overview.parts.length === 0 || overview.parts.some(part => !part?.name || !part?.role)) throw new Error(`Project ${name} has no parts, each with a name and a role, in its overview`);
+  if (!Array.isArray(overview.why) || overview.why.length === 0) throw new Error(`Project ${name} says nothing about why in its overview`);
+  if (!Array.isArray(overview.status) || overview.status.length === 0) throw new Error(`Project ${name} has no status in its overview`);
+  for (const item of overview.status) if (!states.has(item?.state) || !item.text) throw new Error(`Project ${name} has a status with the unknown state ${item?.state}`);
+  if (overview.diagram !== undefined && !(await exists(join('public', overview.diagram.src)))) throw new Error(`Project ${name} names the missing diagram ${overview.diagram.src} in its overview`);
+  const article = overview.start?.article;
+  const pattern = kind === 'platform' ? /^[a-z][a-z0-9-]*\/[a-z][a-z0-9-]*$/ : /^[a-z][a-z0-9-]*$/;
+  if (typeof article !== 'string' || !pattern.test(article) || !overview.start.reason) throw new Error(`Project ${name} has no article to start with in its overview`);
+  starts.push({ project: name, file: kind === 'platform' ? `${article}.md` : `${name}/${article}.md` });
+}
+
 const projects = new Map();
 for (const file of (await readdir(projectDir)).filter(file => file.endsWith('.json'))) {
   const project = JSON.parse(await readFile(join(projectDir, file), 'utf8'));
+  await checkOverview(project.overview, basename(file, '.json'), project.kind);
   if (project.kind === 'practice') {
     checkStack(project.stack, `practice ${file}`);
     if (!Array.isArray(project.appliedIn) || project.appliedIn.length === 0) throw new Error(`Practice ${file} names no repository it is applied in`);
@@ -108,6 +128,7 @@ async function* markdown(dir) {
 
 let count = 0;
 const orders = new Map();
+const articleProjects = new Map();
 for await (const path of markdown(articleDir)) {
   const file = relative(articleDir, path);
   const frontmatter = /^---\r?\n([\s\S]*?)\r?\n---/.exec(await readFile(path, 'utf8'))?.[1] ?? '';
@@ -137,6 +158,7 @@ for await (const path of markdown(articleDir)) {
   const key = `${project}/${section}/${order}`;
   if (orders.has(key)) throw new Error(`Duplicate order ${order} in section ${section} of project ${project}: ${orders.get(key)} and ${file}`);
   orders.set(key, file);
+  articleProjects.set(file, project);
   // Dates are calendar days (ADR-0006): a real day, and an update after the
   // publication. ISO days compare correctly as strings.
   const isDay = value => Boolean(value) && new Date(`${value}T00:00:00Z`).toISOString().slice(0, 10) === value;
@@ -149,4 +171,7 @@ for await (const path of markdown(articleDir)) {
   count++;
 }
 if (count === 0) throw new Error('No articles found');
+for (const { project, file } of starts) {
+  if (articleProjects.get(file) !== project) throw new Error(`Project ${project} starts at ${file.replace(/\.md$/, '')}, which is not one of its articles`);
+}
 console.log(`Checked ${count} articles: project, section, kind, directory, order and dates; ${Object.keys(technologies).length} technologies and ${icons.size} icons`);

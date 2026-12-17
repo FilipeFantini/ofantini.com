@@ -5,7 +5,7 @@ project: lagom
 group: infrastructure
 order: 1
 published: 2026-11-09
-updated: 2026-11-21
+updated: 2026-12-17
 adrs: ["0002", "0011", "0016", "0020", "0021", "0024"]
 ---
 
@@ -42,6 +42,10 @@ When the overhead outside Kubernetes turned out larger, the ceiling was lowered 
 On the 8 GB node the ceiling is 5.5 GB (5,632 MiB), about 420 MiB under the measured room for pods.
 
 [Source: the 8 GB ceiling decision](https://github.com/FilipeFantini/lagom/blob/c98710575c9fb5bc76463aa01750df27e9158019/docs/adr/0024-ci-ceiling-on-the-8-gb-node.md#L19-L64)
+
+Today the declared requests add up to 3,426 MiB, about 2.2 GB under that ceiling. Retiring staging freed 1,708 MiB, and the monitoring stack (metrics, Grafana and two exporters) took 400 MiB of it. The room left is the margin the node allows, not a budget to fill, and a new batch job adds nothing: it takes turns in the one run slot.
+
+[Source: the budget today](https://github.com/FilipeFantini/lagom/blob/736618f60d91727d53460ee20a970f96eab5ed5a/docs/platform.md#L369-L392)
 
 The weak point was the first estimates: about 300 MB for k3s, which held 627 MB on the node, and about 1.1 GB outside Kubernetes, which grew to about 1.5 GB. For a while the check allowed more than the node could hold.
 

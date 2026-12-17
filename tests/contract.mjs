@@ -109,6 +109,13 @@ for (const [name, engine] of Object.entries({ chromium, firefox, webkit })) {
         assert.deepEqual(shown, updated ? [published, updated] : [published], `${route}: published and updated dates`);
       }
       if (practicePages.includes(route)) {
+        // ADR-0010: the page explains the project before its list, and marks
+        // the article its overview names as the one to start with.
+        const practice = practices.find(item => item.page === route);
+        assert.equal(await page.locator('.win .overview h2').count(), 4, `${route}: overview with its four parts`);
+        assert.equal(await page.locator('.win .overview .parts dt').count(), practice.overview.parts.length, `${route}: every part named`);
+        const start = await page.locator('.win .articles li.is-start a').evaluateAll(nodes => nodes.map(node => node.getAttribute('href')));
+        assert.deepEqual(start, [`${route}${practice.overview.start.article}/`], `${route}: start article marked once`);
         assert.ok(await page.locator('.win .articles a').count() > 0, `${route}: project page lists its articles`);
         const links = await page.locator('.win .articles a').evaluateAll(nodes => nodes.map(node => node.getAttribute('href')));
         for (const link of links) assert.ok(practiceArticles.includes(link) && link.startsWith(route), `${route}: lists ${link}`);
@@ -161,6 +168,10 @@ for (const [name, engine] of Object.entries({ chromium, firefox, webkit })) {
     // The hub links to each group page from the platform map and to each
     // subproject page from its card; each section page and the Articles page
     // link to every article.
+    assert.equal(await page.locator('.win .overview h2').count(), 4, 'hub: overview with its four parts');
+    const lagomStart = `/projects/lagom/${lagom.overview.start.article}/`;
+    assert.ok(articles.includes(lagomStart), `hub: start ${lagomStart} is an article`);
+    assert.equal(await page.locator(`.win .overview .start-block a[href="${lagomStart}"]`).count(), 1, 'hub: links to the article to start with');
     for (const route of groupRoutes) assert.equal(await page.locator(`.win .map a[href="${route}"]`).count(), 1, `hub map links to ${route}`);
     for (const route of subprojectRoutes) assert.equal(await page.locator(`.win .data-card a[href="${route}"]`).count(), 1, `hub card links to ${route}`);
     assert.equal(await page.locator('.win .data-card').count(), lagom.subprojects.length, 'hub has one card per subproject');

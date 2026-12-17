@@ -1,1 +1,1 @@
-{"kind":"system","title":"Assistant","summary":"Fixture system.","intro":["Fixture."],"stack":["dbt"]}
+{"kind":"system","title":"Assistant","summary":"Fixture system.","overview":{"parts":[{"name":"Fixture part","role":"Fixture role."}],"why":["Fixture reason."],"status":[{"state":"works","text":"Fixture status."}],"start":{"article":"sample","reason":"fixture reason."}},"intro":["Fixture."],"stack":["dbt"]}

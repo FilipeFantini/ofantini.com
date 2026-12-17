@@ -1,0 +1,45 @@
+---
+// The second layer of every project page (ADR-0010), after the introduction:
+// how the project works, part by part; why it is built this way and what
+// that costs; where it stands, with what works kept apart from what is being
+// built or planned; and which article to read first. On a page that lists
+// its articles the first one is marked in the list, so it is named here
+// without a second link; on Lagom's hub, which lists sections instead, it is
+// a link.
+import TechStack from './TechStack.astro';
+import type { CollectionEntry } from 'astro:content';
+type Overview = CollectionEntry<'projects'>['data']['overview'];
+interface Props {
+  id: string;
+  title: string;
+  overview: Overview;
+  stack?: string[];
+  start: { title: string; href: string; number: string; linked: boolean };
+}
+const { id, title, overview, stack, start } = Astro.props;
+const states = {
+  works: { label: 'Works', class: 'live' },
+  building: { label: 'In progress', class: 'building' },
+  planned: { label: 'Planned', class: 'planned' },
+};
+---
+<section class="overview" aria-label={`${title} in short`}>
+  <div class="overview-block">
+    <h2 id={`${id}-how`}>How it works</h2>
+    <dl class="parts" aria-labelledby={`${id}-how`}>{overview.parts.map(part => <div><dt>{part.name}</dt><dd>{part.role}</dd></div>)}</dl>
+    {overview.diagram && <img class="pipeline-diagram" src={overview.diagram.src} alt={overview.diagram.alt} />}
+    {stack && <><p class="built-with" id={`${id}-built-with`}>Built with</p><TechStack stack={stack} label={`${title} technologies`} /></>}
+  </div>
+  <div class="overview-block">
+    <h2 id={`${id}-why`}>Why this way, and what it costs</h2>
+    {overview.why.map(paragraph => <p>{paragraph}</p>)}
+  </div>
+  <div class="overview-block">
+    <h2 id={`${id}-status`}>Where it stands</h2>
+    <ul class="status-list" aria-labelledby={`${id}-status`}>{overview.status.map(item => <li><span class:list={['status', states[item.state].class]}>{states[item.state].label}</span><span>{item.text}</span></li>)}</ul>
+  </div>
+  <div class="overview-block start-block">
+    <h2 id={`${id}-start`}>Start here</h2>
+    <p><span class="num">{start.number}</span>{start.linked ? <a href={start.href}>{start.title}</a> : <strong>{start.title}</strong>}: {overview.start.reason}</p>
+  </div>
+</section>

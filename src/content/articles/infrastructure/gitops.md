@@ -1,11 +1,11 @@
 ---
 title: "GitOps with Argo CD on a single node"
-summary: "How one repository became the source of truth for a single Kubernetes node: Argo CD managing itself, an app of apps, and images promoted by digest from staging to prod."
+summary: "How one repository became the source of truth for a single Kubernetes node: Argo CD managing itself, an app of apps, and images pinned by digest by the merge itself."
 project: lagom
 group: infrastructure
 order: 2
 published: 2026-11-09
-updated: 2026-11-21
+updated: 2026-12-17
 adrs: ["0009", "0015", "0017", "0021"]
 ---
 
@@ -23,13 +23,13 @@ Argo CD polls Git every 120 seconds plus up to 60 seconds of jitter, so a merge 
 
 [Source: deploy docs](https://github.com/FilipeFantini/lagom/blob/c98710575c9fb5bc76463aa01750df27e9158019/docs/architecture.md#L1086-L1093)
 
-What to run is an app of apps: one `root` Application, the object that tells Argo CD which path to apply, watches `platform/infra/apps/` and creates every Application there, Argo CD's own included. Adding a component means adding one file.
+What to run is an app of apps: one `root` Application, the object that tells Argo CD which path to apply, watches `infra/apps/` and creates every Application there, Argo CD's own included. Adding a component means adding one file.
 
-[Source: the Argo CD decision](https://github.com/FilipeFantini/lagom/blob/c98710575c9fb5bc76463aa01750df27e9158019/docs/adr/0009-argocd-bootstrap-and-self-management.md#L46-L57)
+[Source: the Argo CD decision](https://github.com/FilipeFantini/lagom/blob/c98710575c9fb5bc76463aa01750df27e9158019/docs/adr/0009-argocd-bootstrap-and-self-management.md#L46-L57) · [Source: app of apps today](https://github.com/FilipeFantini/lagom/blob/736618f60d91727d53460ee20a970f96eab5ed5a/docs/platform.md#L74-L82)
 
-Code arrives as an image named by its digest, a fingerprint of the exact bytes. Staging and prod each pin their own digest, so promotion is a commit, and a CI check refuses a prod digest that staging had not pinned first.
+Code arrives as an image named by its digest, a fingerprint of the exact bytes, and the merge itself pins it: when a push to `main` publishes an image, a workflow writes its digest into prod's values file and pushes that one-line commit, and Argo CD rolls the code server onto it. Until staging was retired, a digest was pinned in staging first and promoted to prod by a second pull request; [One Dagster, and a merge that reaches production](/projects/lagom/orchestration/merge-to-production/) tells that change.
 
-[Source: the registry decision](https://github.com/FilipeFantini/lagom/blob/c98710575c9fb5bc76463aa01750df27e9158019/docs/adr/0015-images-on-ghcr.md#L54-L72) · [Source: the registry decision, note of 2026-10-19](https://github.com/FilipeFantini/lagom/blob/c98710575c9fb5bc76463aa01750df27e9158019/docs/adr/0015-images-on-ghcr.md#L126-L131)
+[Source: images pinned by the merge](https://github.com/FilipeFantini/lagom/blob/736618f60d91727d53460ee20a970f96eab5ed5a/docs/platform.md#L259-L273) · [Source: the registry decision](https://github.com/FilipeFantini/lagom/blob/c98710575c9fb5bc76463aa01750df27e9158019/docs/adr/0015-images-on-ghcr.md#L54-L72)
 
 ## The trade-off
 
@@ -37,9 +37,9 @@ Argo CD manages itself, so a bad change to its own values can break the tool tha
 
 [Source: the Argo CD decision](https://github.com/FilipeFantini/lagom/blob/c98710575c9fb5bc76463aa01750df27e9158019/docs/adr/0009-argocd-bootstrap-and-self-management.md#L83-L90)
 
-This holds only inside the cluster: the server, its firewall, the access rules, the login application and its DNS records, and the heartbeat checks are created by hand from the runbook.
+This holds only inside the cluster: the server, its firewall, the access rules, the login application and its DNS records, the storage buckets, the external alarm check and the Telegram bot are created by hand from the runbook.
 
-[Source: infrastructure](https://github.com/FilipeFantini/lagom/blob/c98710575c9fb5bc76463aa01750df27e9158019/docs/architecture.md#L74-L80)
+[Source: outside the cluster](https://github.com/FilipeFantini/lagom/blob/736618f60d91727d53460ee20a970f96eab5ed5a/docs/platform.md#L39-L43)
 
 In the first test, on 2026-10-13, a merged change was applied 66 seconds after the merge, and a manual `kubectl scale` was reverted after 2 seconds.
 

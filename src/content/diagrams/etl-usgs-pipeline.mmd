@@ -7,7 +7,7 @@ flowchart LR
     P[(Catalog in Postgres)]
     B -.-> P
     D -.-> P
-    S[Dagster schedule, every 30 minutes] -.-> B
+    S[Dagster schedule, twice a day] -.-> B
     S -.-> D
     e1@{ animate: true }
     e2@{ animate: true }

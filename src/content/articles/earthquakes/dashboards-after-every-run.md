@@ -6,7 +6,7 @@ subproject: earthquakes
 kind: report
 order: 2
 published: 2026-11-15
-updated: 2026-11-21
+updated: 2026-12-17
 adrs: ["0040", "0042", "0044"]
 ---
 
@@ -64,6 +64,10 @@ A dashboard server with filters was planned for a few days. Its only gain over d
 A Dagster sensor starts the `dashboards` job after each successful `usgs` run. Both jobs share a concurrency tag, so they never run side by side and the memory budget does not change. The step validates the boards against the lake, renders them, checks them against gold, checks the watermark and uploads the pages, stopping at the first failure. Stale pages are deleted only after the last upload, so a failure halfway leaves the old set online.
 
 [Source: what the publishing decisions became](https://github.com/FilipeFantini/lagom/blob/40985495267cd7075ad332d1d130b03bd85d1546/docs/adr/0044-per-job-credentials-and-the-dashboards-publishing-path.md#L196-L226) · [Source: publish()](https://github.com/FilipeFantini/lagom/blob/40985495267cd7075ad332d1d130b03bd85d1546/platform/orchestration/lagom_orchestration/dashboards.py#L280-L290)
+
+After the reports, the same job now publishes dbt's documentation of every table and the portal that links each project, report and job. The reports upload first, so a failure there leaves them current.
+
+[Source: the documentation and the portal](https://github.com/FilipeFantini/lagom/blob/736618f60d91727d53460ee20a970f96eab5ed5a/docs/data.md#L257-L283)
 
 The watermark, "Page built at" and the UTC time, is printed by dbt Charts at the top of the page; a page where it is missing, doubled or not current is refused. The data's own freshness is the first line under the title, so a reader sees both clocks.
 

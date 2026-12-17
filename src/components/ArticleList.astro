@@ -1,9 +1,11 @@
 ---
 import type { SectionArticle } from '../lib/lagom';
 import { day, lastChange } from '../lib/dates';
-interface Props { articles: SectionArticle[]; summaries?: boolean }
-const { articles, summaries = false } = Astro.props;
+// start: the address of the article the project page says to read first
+// (ADR-0010); its item carries a "Start here" mark.
+interface Props { articles: SectionArticle[]; summaries?: boolean; start?: string }
+const { articles, summaries = false, start } = Astro.props;
 ---
 {articles.length === 0
   ? <p class="in-works">In works</p>
-  : <ul class="articles">{articles.map(({ entry, href }) => <li><span class="num">{String(entry.data.order).padStart(2, '0')}</span><a href={href}>{entry.data.title}</a> <span class="date">{entry.data.updated ? 'Updated' : 'Published'} <time datetime={day(lastChange(entry))}>{day(lastChange(entry))}</time></span>{summaries && <p>{entry.data.summary}</p>}</li>)}</ul>}
+  : <ul class="articles">{articles.map(({ entry, href }) => <li class:list={{ 'is-start': href === start }}><span class="num">{String(entry.data.order).padStart(2, '0')}</span><a href={href}>{entry.data.title}</a> {href === start && <span class="start-mark">Start here</span>} <span class="date">{entry.data.updated ? 'Updated' : 'Published'} <time datetime={day(lastChange(entry))}>{day(lastChange(entry))}</time></span>{summaries && <p>{entry.data.summary}</p>}</li>)}</ul>}

@@ -1,0 +1,19 @@
+%%{init: {"flowchart": {"htmlLabels": false}}}%%
+flowchart TD
+    PR["Pull request"] e1@--> CI{{"CI: tests, image build and smoke test, dbt build on a fixture lake, reports against fixture gold"}}
+    CI e2@--> M["Merge to main"]
+    M e3@--> B["The images workflow builds, scans and publishes the image"]
+    B e4@--> D["The deploy job pins its digest in prod's values, pushing with a deploy key"]
+    D e5@--> A["Argo CD applies the commit"]
+    A e6@--> F["Prod's Dagster runs the new code"]
+    L["Developer's laptop"] -.-> K[("Local DuckLake: a catalog file and a data directory")]
+    e1@{ animate: true }
+    e2@{ animate: true }
+    e3@{ animate: true }
+    e4@{ animate: true }
+    e5@{ animate: true }
+    e6@{ animate: true }
+    %% Logos beside the nodes that name a technology (scripts/diagram-icons.mjs).
+    %% icon A argo-cd
+    %% icon F dagster
+    %% icon K duckdb

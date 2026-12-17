@@ -6,6 +6,21 @@ const id = z.string().regex(/^[a-z][a-z0-9-]*$/);
 const stack = z.array(z.enum(Object.keys(technologies) as [string, ...string[]])).min(1);
 
 const link = z.object({ label: z.string(), href: z.string().regex(/^https:\/\/[^\s]+$/) });
+const diagram = z.object({ src: z.string().regex(/^\/diagrams\/[a-z0-9-]+\.svg$/), alt: z.string() });
+
+// Every project page explains the project before it lists anything (ADR-0010):
+// its parts, each with the job it does; why it is built this way and what that
+// costs; where it stands, with what works kept apart from what is being built
+// or planned; and the article to read first, a path relative to the project's
+// page (a slug, or <section>/<slug> in Lagom). scripts/check-projects.mjs
+// fails the build when that article or the diagram does not exist.
+const overview = z.object({
+  parts: z.array(z.object({ name: z.string(), role: z.string() })).min(1),
+  diagram: diagram.optional(),
+  why: z.array(z.string()).min(1),
+  status: z.array(z.object({ state: z.enum(['works', 'building', 'planned']), text: z.string() })).min(1),
+  start: z.object({ article: z.string().regex(/^[a-z][a-z0-9-]*(\/[a-z][a-z0-9-]*)?$/), reason: z.string() }),
+});
 
 // A project is one of three kinds (ADR-0005, ADR-0008). A platform project, Lagom, has a
 // shared platform, in groups of articles, and data subprojects, one per data
@@ -26,6 +41,7 @@ const projects = defineCollection({
       // Where to see the project itself, shown under its summary on the
       // Projects page: absolute https addresses of the operator's own pages.
       links: z.array(link).min(1),
+      overview,
       platform: z.object({
         stack,
         groups: z.array(z.object({ id, name: z.string(), description: z.string() })).min(1),
@@ -36,7 +52,7 @@ const projects = defineCollection({
         source: z.string(),
         question: z.string(),
         status: z.enum(['live', 'building', 'planned']),
-        diagram: z.object({ src: z.string().regex(/^\/diagrams\/[a-z0-9-]+\.svg$/), alt: z.string() }).optional(),
+        diagram: diagram.optional(),
         stack,
       })).min(1),
     }),
@@ -46,6 +62,7 @@ const projects = defineCollection({
       summary: z.string(),
       // The project page's introduction, one string per paragraph.
       intro: z.array(z.string()).min(1),
+      overview,
       stack,
       // The repositories the practice is applied in, each linked to its
       // rulebook.
@@ -56,6 +73,7 @@ const projects = defineCollection({
       title: z.string(),
       summary: z.string(),
       intro: z.array(z.string()).min(1),
+      overview,
       stack,
       // Where to see the system itself, shown on its card and its page.
       links: z.array(link).min(1),
