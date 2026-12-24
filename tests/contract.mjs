@@ -83,6 +83,8 @@ for (const [name, engine] of Object.entries({ chromium, firefox, webkit })) {
       assert.equal(await page.locator('.win .close[href="/"]').count(), 1, `${route}: close control`);
       assert.equal(await page.locator('.win .body[tabindex="0"][role="region"]').count(), 1, `${route}: keyboard scroll region`);
       assert.equal(await page.locator('.icons a[href^="/notes"], .task a[href^="/notes"]').count(), 0, `${route}: no old navigation route`);
+      // Lagom itself, live, is one click from anywhere on the site.
+      assert.equal(await page.locator('.icons a[href="https://lagom.ofantini.com/"]').count(), 1, `${route}: the desk links to Lagom, live`);
       if (route !== '/') {
         assert.equal(await page.locator('.win .back[href]').count(), 1, `${route}: back`);
         assert.equal(await page.locator('.win .home[href="/"]').count(), 1, `${route}: home`);
@@ -168,6 +170,7 @@ for (const [name, engine] of Object.entries({ chromium, firefox, webkit })) {
     // The hub links to each group page from the platform map and to each
     // subproject page from its card; each section page and the Articles page
     // link to every article.
+    for (const { href } of lagom.links) assert.equal(await page.locator(`.win .intro .project-links a[href="${href}"]`).count(), 1, `hub links to ${href}`);
     assert.equal(await page.locator('.win .overview h2').count(), 4, 'hub: overview with its four parts');
     const lagomStart = `/projects/lagom/${lagom.overview.start.article}/`;
     assert.ok(articles.includes(lagomStart), `hub: start ${lagomStart} is an article`);

@@ -4,7 +4,7 @@
   "summary": "A small batch data platform that runs on one server and grows one project at a time: each new data source adds a pipeline and its reports on the same shared foundation. Built and run in the open.",
   "links": [
     {
-      "label": "Portal: projects, reports and lineage",
+      "label": "See it live: the projects, their charts and the platform",
       "href": "https://lagom.ofantini.com/"
     },
     {
@@ -36,7 +36,7 @@
       },
       {
         "name": "Reports and the portal",
-        "role": "After each earthquake run the reports are rebuilt as static pages, compared with gold and published together with the portal, which links every project, table, report and job."
+        "role": "After each earthquake run the pages are rebuilt as static files, compared with gold and published: one page for each project, which opens with what the data shows, and one for the platform, with every job and table."
       },
       {
         "name": "Alerts",
@@ -51,15 +51,11 @@
     "status": [
       {
         "state": "works",
-        "text": "Two projects in production: Earthquakes, with its reports, and the Outdoor Endurance Monitor, whose Atlas shows the favourable hours for running and cycling over the next 48 hours in 203 cities."
+        "text": "Two projects in production: Earthquakes, with its reports, and the Outdoor Endurance Monitor, which judges a year and the next 48 hours of 203 cities for running and cycling, and compares three ways of giving the advice."
       },
       {
         "state": "works",
         "text": "The portal, alerts to Telegram, metrics in Grafana, and backups of the Postgres that holds the lake's catalog and the run history."
-      },
-      {
-        "state": "building",
-        "text": "The Endurance Lab, a report that compares the monitor's three models; the third model is not built yet."
       },
       {
         "state": "planned",

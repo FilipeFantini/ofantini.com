@@ -19,7 +19,8 @@ is built that way, where it stands and which article to start with
 ([ADR-0010](docs/adr/0010-project-pages-explain-first.md)). Every article shows the day it was
 published and, if later, updated ([ADR-0006](docs/adr/0006-published-and-updated-dates.md)).
 The USGS pipeline article records one production run; its figures are pinned to a
-Lagom commit in `src/data/figures.json`.
+Lagom commit in `src/data/figures.json`. One desktop icon,
+`lagom live`, opens the platform's own pages at `lagom.ofantini.com` from anywhere on the site.
 
 ## Build and preview
 
